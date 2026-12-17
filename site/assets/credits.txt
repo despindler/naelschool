@@ -1,0 +1,18 @@
+Lernhaus · La maison
+
+The house, furniture, logo and interface icons are original SVG artwork for this project.
+
+The French audio was synthesized locally with Piper using fr_FR-siwis-medium.
+Model and training notes
+https://huggingface.co/rhasspy/piper-voices/blob/main/fr/fr_FR/siwis/medium/MODEL_CARD
+The SIWIS French Speech Synthesis Database, University of Edinburgh
+https://datashare.is.ed.ac.uk/handle/10283/2353
+https://creativecommons.org/licenses/by/4.0/
+The MP3 clips are synthesized speech for the lesson, with pronunciation and pacing adjustments.
+
+Nunito variable Latin, The Nunito Project Authors, SIL Open Font License 1.1
+https://fontsource.org/fonts/nunito
+See fonts/OFL.txt for the full font licence.
+
+The family supplied the two French–German vocabulary sheets for private school practice.
+The French placement sentences are exercises based on the supplied example.

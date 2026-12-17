@@ -1,0 +1,21 @@
+# Lernhaus project notes
+
+## 2026-12-17 · First French listening unit
+
+**Goal.** Deliver a self-contained FTP folder, separate database setup and a working listening exercise based on the supplied vocabulary photos.
+
+Transcribed 40 core entries and 12 plus entries across the three learning goals. Added the teacher's example and 14 more structured prompts. Each task has an answer key that feeds the French script, bilingual review and placement rules. The exercise accepts both sides for *à côté de*. Added a short listening quiz and a drawing mode with self-comparison. Speech is synthesized ahead of time. The default site requires no LLM credentials or database writes.
+
+**Verification.** Imported schema and seed in an isolated local MySQL instance, reimported the seed and compared the result through PDO with the bundled unit. Checked PHP and JS syntax, content and audio coverage, generated SQL parity, target reachability, both valid sides and wrong-answer rules. Reviewed all 67 clips. Tested in Chrome, including small viewport previews, feedback and correction, sketching and quiz retry. Run instructions and the checks are in README.md.
+
+**Scope.** The current study round resets on reload. Scores are for personal practice. Freehand drawings are compared visually. The app has no accounts, storage of personal data or automatic handwriting assessment. Production FTP deployment and a physical printer were outside this work package.
+
+## 2026-12-17 · Adaptive practice and optional OpenAI support
+
+**Goal.** Support the FTP deployment with a server-side environment file, varied listening rounds, skill-specific review and optional sketch feedback.
+
+Replaced the PHP settings template with site/.env.example. Added Apache restrictions and a local router. Supplied 185 new MP3s for 200 valid combinations, adaptive first-attempt review, location checks and optional GPT-6 Luna planning and image recognition. The latter sends only a confirmed monochrome preview. The server validates the response, requires a family code and caps daily provider calls. No database migration is needed.
+
+**Verification.** The isolated MySQL import and reimport matched the local lesson. Local HTTP checks covered credential denial and public assets. Automated checks exercise configuration, request limits, malformed responses, all placement targets and contrast pairs. Chrome checks used an isolated copy with dummy secrets and simulated responses. Two floor errors triggered the targeted round and reduced picture choices. The drawing location and image preview worked. New recordings were checked for file coverage and spot-checked by ear. No live OpenAI call or FTP deployment was made.
+
+**Known environment difference.** The development computer could not connect to the configured database during the check. The local lesson used its packaged data with a notice. Check host connectivity after deployment. See README.md for commands and configuration.

@@ -1,0 +1,4 @@
+.env*
+!.env.example
+/origs/
+/site/config.local.php

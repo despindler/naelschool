@@ -1,0 +1,92 @@
+{
+  "subject": "french",
+  "subject_name": "Französisch",
+  "language": "fr",
+  "translation_language": "de-CH",
+  "unit": "maison",
+  "title": "La maison",
+  "groups": [
+    {
+      "book": "core", "goal": 1,
+      "items": {
+        "maison": ["la maison", "das Haus"],
+        "appartement": ["un appartement", "eine Wohnung"],
+        "cuisine": ["la cuisine", "die Küche"],
+        "salon": ["le salon", "das Wohnzimmer"],
+        "chambre": ["la chambre", "das Zimmer, das Schlafzimmer"],
+        "toilettes": ["les toilettes (f pl), le WC", "die Toilette, das WC"],
+        "bains": ["la salle de bains", "das Badezimmer"],
+        "etage": ["un étage", "ein Stockwerk"],
+        "rdc": ["le rez-de-chaussée", "das Erdgeschoss"],
+        "sous_sol": ["le sous-sol", "das Untergeschoss"],
+        "premier": ["J’habite au premier étage.", "Ich wohne im ersten Stock."],
+        "deuxieme": ["Tu habites au deuxième étage.", "Du wohnst im zweiten Stock."],
+        "troisieme": ["Il habite au troisième étage.", "Er wohnt im dritten Stock."],
+        "travailler": ["travailler", "arbeiten"],
+        "pharmacie": ["Je travaille à la pharmacie.", "Ich arbeite in der Apotheke."]
+      }
+    },
+    {
+      "book": "core", "goal": 2,
+      "items": {
+        "sur": ["sur", "auf"],
+        "sous": ["sous", "unter"],
+        "dans": ["dans", "in"],
+        "milieu": ["au milieu de", "in der Mitte von"],
+        "a": ["à", "in, an, zu, bei"],
+        "devant": ["devant", "vor"],
+        "derriere": ["derrière", "hinter"],
+        "entre": ["entre … et", "zwischen … und"],
+        "haut": ["en haut", "oben"],
+        "bas": ["en bas", "unten"]
+      }
+    },
+    {
+      "book": "core", "goal": 3,
+      "items": {
+        "porte": ["la porte", "die Türe"],
+        "fenetre": ["la fenêtre", "das Fenster"],
+        "lit": ["le lit", "das Bett"],
+        "table": ["la table", "der Tisch"],
+        "chaise": ["la chaise", "der Stuhl"],
+        "etagere": ["une étagère", "ein Gestell"],
+        "armoire": ["une armoire", "ein Schrank"],
+        "fauteuil": ["le fauteuil", "der Sessel"],
+        "tapis": ["le tapis", "der Teppich"],
+        "commode": ["la commode", "die Kommode"],
+        "plante": ["la plante", "die Pflanze"],
+        "affiche": ["une affiche", "ein Poster"],
+        "gauche_lampe": ["à gauche de la lampe", "links von der Lampe"],
+        "gauche_piano": ["à gauche du piano", "links vom Klavier"],
+        "droite_etagere": ["à droite de l’étagère", "rechts vom Gestell"]
+      }
+    },
+    {
+      "book": "plus", "goal": 1,
+      "items": {
+        "sejour": ["le séjour (le salon)", "das Wohnzimmer"],
+        "manger": ["la salle à manger", "das Esszimmer"],
+        "amis": ["la chambre d’amis", "das Gästezimmer"],
+        "buanderie": ["la buanderie", "die Waschküche"],
+        "grenier": ["le grenier", "der Estrich"]
+      }
+    },
+    {
+      "book": "plus", "goal": 2,
+      "items": {
+        "combien": ["Combien de pièces a ta maison ?", "Wie viele Zimmer hat dein Haus?"],
+        "qui": ["Qui habite avec toi ?", "Wer wohnt mit dir?"],
+        "ou": ["Où est ta chambre ?", "Wo ist dein Zimmer?"],
+        "quel": ["À quel étage est la chambre d’amis ?", "Auf welchem Stockwerk ist das Gästezimmer?"]
+      }
+    },
+    {
+      "book": "plus", "goal": 3,
+      "items": {
+        "rideau": ["le rideau", "der Vorhang"],
+        "bibliotheque": ["la bibliothèque", "das Büchergestell"],
+        "corbeille": ["la corbeille à papier", "der Papierkorb"]
+      }
+    }
+  ]
+}

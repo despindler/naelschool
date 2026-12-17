@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="chaise" viewBox="0 0 100 100">
+    <g stroke="#703c28" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#be632f" d="M29 45h7v37l-7 1zM70 47h7l4 36-7-1z"/>
+      <path fill="#f29a45" d="M25 9q1-5 6-3l5 46-7 1zM68 9q2-5 6-3l4 46-7 1z"/>
+      <path fill="#ffaf4c" d="M23 14q0-5 6-6 18-4 45 0 5 1 5 6l-1 11q-1 4-6 4-24-3-44 1-4 0-4-4Z"/>
+      <path d="M30 14q19-4 41-1" stroke="#ffda87" stroke-width="3"/>
+      <path d="M40 22h20" stroke="#e98a32" stroke-width="2.5"/>
+      <path fill="#ffa341" d="m23 57 9 1-5 34q-3 3-7 0zm48 1 8-1 5 35q-3 3-7 0z"/>
+      <path fill="#e77c34" d="M18 53q0-6 8-6l49-1 10 6v6q0 5-6 5H23q-5 0-5-4Z"/>
+      <path fill="#ffbd58" d="M19 52 29 41q1-1 5-1h37q5 0 7 3l7 9q1 3-4 3H22q-5 0-3-3Z"/>
+      <path d="M27 51h30" stroke="#ffe6a0"/>
+    </g>
+  </symbol>
+  <symbol id="plante" viewBox="0 0 100 100">
+    <g stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3">
+      <g stroke="#275c47" fill="#62b963">
+        <path d="M51 69Q52 44 35 30M51 65Q52 43 68 35M50 48Q46 30 53 21" fill="none"/>
+        <path d="M47 43Q22 48 17 20q28-1 30 23Z"/>
+        <path fill="#88cd59" d="M51 33Q35 17 57 3q12 20-6 30Z"/>
+        <path fill="#53b675" d="M56 45q1-25 28-26-4 29-28 26Z"/>
+        <path fill="#449e5a" d="M49 60Q22 70 11 44q27-6 38 16Z"/>
+        <path fill="#8ac94c" d="M52 61q10-24 37-17-11 25-37 17Z"/>
+        <path fill="none" d="m47 43-15-12m24 14 13-13M48 60 28 52m26 8 17-8" stroke-width="2.2"/>
+      </g>
+      <g stroke="#7c402c">
+        <path fill="#e57848" d="M28 68h45l-6 23q0 4-6 4H40q-5 0-6-4Z"/>
+        <path fill="#f79860" stroke="none" d="M31 73h27l-3 20H40q-4 0-5-3Z"/>
+        <rect fill="#ff9860" x="24" y="61" width="53" height="12" rx="4"/>
+        <path d="M30 66h23" stroke="#ffd69a"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="fauteuil" viewBox="0 0 100 100">
+    <g stroke="#215266" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#bb7341" stroke="#673f29" d="M17 79h10l-2 13h-7zm56 0h10l-1 13h-7Z"/>
+      <rect x="14" y="10" width="72" height="67" rx="17" fill="#48aeb2"/>
+      <rect x="23" y="18" width="54" height="48" rx="12" fill="#68c9c8" stroke-width="2.3"/>
+      <path d="M31 26q2-3 7-3h16" stroke="#a3e5da"/>
+      <path d="M40 36h1m18 0h1" stroke-width="4.8"/>
+      <rect x="13" y="60" width="74" height="23" rx="7" fill="#39999f"/>
+      <rect x="19" y="51" width="62" height="20" rx="7" fill="#76cecb"/>
+      <path d="M29 57h41" stroke="#afe9df"/>
+      <rect x="5" y="40" width="19" height="39" rx="9" fill="#50b9ba"/>
+      <rect x="76" y="40" width="19" height="39" rx="9" fill="#50b9ba"/>
+      <path d="M11 51q0-4 4-5m67 5q0-4 4-5" fill="none" stroke="#a6e8dd"/>
+    </g>
+  </symbol>
+  <symbol id="lampe" viewBox="0 0 100 100">
+    <g stroke="#70462a" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#f5a94a" d="M46 41h8v46h-8z"/>
+      <path d="M70 43v16"/><circle cx="70" cy="60" r="3" fill="#ffc448"/>
+      <path fill="#da8034" d="M29 91q0-10 21-10t21 10q0 3-5 3H34q-5 0-5-3Z"/>
+      <path fill="#ffce46" d="M18 44 30 12q2-4 5-4h30q3 0 5 4l12 32q2 4-3 4H21q-5 0-3-4Z"/>
+      <path fill="#ffad37" stroke="none" d="M58 10h7q3 0 4 3l12 32H67Z"/>
+      <path stroke="#fff08a" stroke-width="5" d="m36 16-8 22"/>
+      <path d="M37 88h15" stroke="#ffd687"/>
+    </g>
+  </symbol>
+  <symbol id="tapis" viewBox="0 0 100 100">
+    <g stroke="#803a3c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M18 49H9m6 9H5m8 11H2m7 12H1m81-32h9m-6 9h10M87 69h11M91 81h8"/>
+      <path fill="#e77465" d="M17 44h66l10 42H7z"/>
+      <path fill="none" stroke="#ffda9e" d="M23 50h54l7 30H16z"/>
+      <path fill="#ffdb98" d="m33 65 17-11 17 11-17 11z"/>
+    </g>
+  </symbol>
+  <symbol id="corbeille" viewBox="0 0 100 100">
+    <g stroke="#454969" stroke-width="3.2" stroke-linejoin="round">
+      <path fill="#fff" d="m21 43-6-22 17-8 13 15 1-13 24-8 13 20-10 19Z"/>
+      <path d="m28 24 10 11m7-7 12 10 9-19" fill="none" stroke="#a6b4cc"/>
+      <path fill="#999cd3" d="M18 39h64l-9 50q-1 5-23 5t-23-5Z"/>
+      <rect fill="#c2c4ef" x="14" y="32" width="72" height="12" rx="6"/>
+      <path stroke="#676bab" stroke-width="5" stroke-linecap="round" d="m34 54 4 27m12-27v29m16-29-4 27"/>
+    </g>
+  </symbol>
+  <symbol id="armoire" viewBox="0 0 100 100">
+    <g stroke="#704128" stroke-width="3.1" stroke-linejoin="round">
+      <path fill="#ab6235" d="M14 84h11v12H14zm61 0h11v12H75z"/>
+      <rect x="13" y="9" width="74" height="81" rx="3" fill="#d88a4c"/>
+      <rect x="19" y="15" width="31" height="68" rx="2" fill="#f5b771"/>
+      <rect x="50" y="15" width="31" height="68" rx="2" fill="#eea55c"/>
+      <path d="M25 74V21h18m14 53V21h18" fill="none" stroke="#ffd497" stroke-linecap="round"/>
+      <rect x="10" y="4" width="80" height="9" rx="3" fill="#f3b168"/>
+      <circle fill="#ffd15e" cx="42" cy="52" r="3.2" stroke-width="2.5"/>
+      <circle fill="#ffd15e" cx="58" cy="52" r="3.2" stroke-width="2.5"/>
+    </g>
+  </symbol>
+  <symbol id="lit" viewBox="0 0 100 100">
+    <g stroke="#68412e" stroke-width="3.1" stroke-linejoin="round">
+      <path fill="#f1ae64" d="M4 93V31q0-9 9-9t8 9v62h-6V81H10v12ZM83 74h10v19H83z"/>
+      <rect fill="#fffdf8" x="12" y="51" width="83" height="23" rx="7"/>
+      <rect fill="#fffdf9" x="13" y="40" width="33" height="13" rx="6" transform="rotate(9 28 46)"/>
+      <path fill="#559de2" stroke="#365676" d="M39 48h47q10 0 10 10v16H39Z"/>
+      <path fill="#b4def9" stroke="#365676" d="M34 47h13v28H34Z"/>
+      <rect fill="#e1a268" x="4" y="73" width="93" height="11" rx="3"/>
+      <path d="M53 54h29" stroke-linecap="round" stroke="#95cef8" stroke-width="4"/>
+    </g>
+  </symbol>
+  <symbol id="commode" viewBox="0 0 100 100">
+    <g stroke="#724432" stroke-width="3" stroke-linejoin="round">
+      <path d="M11 80h11v14H11zm67 0h11v14H78z" fill="#a56a3d"/>
+      <rect x="9" y="31" width="82" height="57" rx="3" fill="#cd7540"/>
+      <rect x="5" y="25" width="90" height="10" rx="3" fill="#ffc178"/>
+      <path fill="#f4ac61" d="M16 40h68v18H16zm0 21h68v19H16z"/>
+      <path d="M45 47h10m-10 21h10" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="table" viewBox="0 0 100 100">
+    <g stroke="#73412a" stroke-width="3.2" stroke-linejoin="round">
+      <path fill="#e89b56" d="M12 51h10l-2 44H10zm66 0h10l2 44H80z"/>
+      <rect x="5" y="41" width="90" height="14" rx="4" fill="#f6b661"/>
+      <path d="M13 46h67" stroke="#ffda93" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="etagere" viewBox="0 0 100 100">
+    <g stroke="#68422e" stroke-width="3" stroke-linejoin="round">
+      <path fill="#efb778" d="M10 6h9v89h-9zm72 0h9v89h-9z"/>
+      <path fill="#e3a262" d="M9 29h83v7H9zm0 27h83v7H9zm0 27h83v7H9z"/>
+      <g stroke-width="2.2">
+        <path fill="#eb7960" d="M23 11h9v18h-9zM65 66h9v17h-9z"/>
+        <path fill="#63bcb4" d="M33 8h9v21h-9zm24 59h8v16h-8zM27 45h22v11H27z"/>
+        <path fill="#ffcf63" d="m43 11 8-2 6 18-9 2zM49 67h8v16h-8z"/>
+        <path fill="#91b0ec" d="M55 39h22l-2 14q0 3-9 3t-9-3Z"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="piano" viewBox="0 0 100 100">
+    <g stroke="#3e3234" stroke-width="3" stroke-linejoin="round">
+      <rect x="9" y="17" width="82" height="71" rx="4" fill="#60444a"/>
+      <path fill="#865951" d="M15 24h70v21H15zM9 58h8v37H9zm74 0h8v37h-8Z"/>
+      <rect x="4" y="48" width="92" height="16" rx="2" fill="#fffdfa"/>
+      <path d="M13 49v8m7-8v8m14-8v8m7-8v8m7-8v8m14-8v8m7-8v8m14-8v8m7-8v8" stroke-width="4"/>
+      <path d="M44 83h12" stroke-width="4" stroke-linecap="round" stroke="#eeb856"/>
+    </g>
+  </symbol>
+</svg>

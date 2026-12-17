@@ -1,0 +1,4 @@
+# Apache 2.4. Must be uploaded with the site, including the leading dot.
+<FilesMatch "(?i)^(?:\.|(?:config(?:\.local)?|lesson|practice|openai|router)\.php(?:$|[.~]))">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,17 @@
+[
+  {"id":"01","floor":2, "room":"left", "item":"chaise",    "place":"next",    "anchor":"armoire", "options":["chaise","plante","fauteuil","lampe"]},
+  {"id":"02","floor":1, "room":"right","item":"plante",    "place":"right",   "anchor":"etagere", "options":["lampe","chaise","plante","tapis"]},
+  {"id":"03","floor":0, "room":"left", "item":"fauteuil",  "place":"left",    "anchor":"piano",   "options":["chaise","fauteuil","lampe","plante"]},
+  {"id":"04","floor":3, "room":"right","item":"tapis",     "place":"right",   "anchor":"lit",     "options":["corbeille","plante","chaise","tapis"]},
+  {"id":"05","floor":-1,"room":"right","item":"corbeille", "place":"left",    "anchor":"lampe",   "options":["fauteuil","chaise","corbeille","plante"]},
+  {"id":"06","floor":1, "room":"left", "item":"lampe",     "place":"on",      "anchor":"table",   "options":["tapis","lampe","plante","corbeille"]},
+  {"id":"07","floor":3, "room":"left", "item":"tapis",     "place":"under",   "anchor":"table",   "options":["tapis","plante","lampe","corbeille"]},
+  {"id":"08","floor":-1,"room":"left", "item":"chaise",    "place":"between", "anchor":"pair",    "options":["lampe","plante","fauteuil","chaise"]},
+  {"id":"09","floor":2, "room":"right","item":"plante",    "place":"on",      "anchor":"table",   "options":["plante","tapis","lampe","corbeille"]},
+  {"id":"10","floor":0, "room":"right","item":"corbeille", "place":"under",   "anchor":"table",   "options":["lampe","plante","corbeille","tapis"]},
+  {"id":"11","floor":0, "room":"right","item":"lampe",     "place":"next",    "anchor":"fauteuil","options":["corbeille","plante","chaise","lampe"]},
+  {"id":"12","floor":-1,"room":"left", "item":"plante",    "place":"between", "anchor":"pair",    "options":["lampe","plante","chaise","fauteuil"]},
+  {"id":"13","floor":2, "room":"left", "item":"corbeille", "place":"right",   "anchor":"commode", "options":["corbeille","tapis","lampe","chaise"]},
+  {"id":"14","floor":1, "room":"right","item":"fauteuil",  "place":"left",    "anchor":"armoire", "options":["chaise","lampe","fauteuil","plante"]},
+  {"id":"15","floor":3, "room":"left", "item":"chaise",    "place":"left",    "anchor":"table",   "options":["corbeille","chaise","lampe","fauteuil"]}
+]
