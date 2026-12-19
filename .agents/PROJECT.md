@@ -19,3 +19,11 @@ Replaced the PHP settings template with site/.env.example. Added Apache restrict
 **Verification.** The isolated MySQL import and reimport matched the local lesson. Local HTTP checks covered credential denial and public assets. Automated checks exercise configuration, request limits, malformed responses, all placement targets and contrast pairs. Chrome checks used an isolated copy with dummy secrets and simulated responses. Two floor errors triggered the targeted round and reduced picture choices. The drawing location and image preview worked. New recordings were checked for file coverage and spot-checked by ear. No live OpenAI call or FTP deployment was made.
 
 **Known environment difference.** The development computer could not connect to the configured database during the check. The local lesson used its packaged data with a notice. Check host connectivity after deployment. See README.md for commands and configuration.
+
+## 2026-12-19 · Mathe-Bergbahn
+
+**Goal.** Make both subjects accessible and practise the eight decimal arithmetic and three geometry goals from the learning sheet. The photos cover Themenbuch pages 48–61. The other referenced pages were unavailable, so geometry uses original figures and patterns aligned with the stated goals.
+
+**Implementation.** A shared header links the existing French page and a separate maths page. Seven arithmetic stations use varied problems, hints, worked solutions and retries. A mixed round asks for the final result without prompting for the intermediate calculation. Five paper drawing tasks include printable templates, self-checks and resume. The browser stores maths scores separately. No database changes, new service calls or source photos are needed. The local PHP server can preview French with the bundled lesson when the MySQL driver is missing.
+
+**Verification.** See README.md for commands. Checked generated problems independently, ran the existing French tests, and exercised the subject switch, audio and placement, all eight stations, mixed practice, retries, progress and print dimensions in local Chrome. Physical printing and production deployment remain unverified for this version.

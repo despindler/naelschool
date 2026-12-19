@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="sum" viewBox="0 0 64 64">
+  <g transform="rotate(-9 30 29)" stroke="#2765c5" stroke-width="2.6" stroke-linejoin="round">
+  <path fill="#4594ed" d="M17 11H28V24H41V35H28V48H17V35H4V24H17Z"/>
+  <path fill="#70c8ff" d="M17 7H28V20H41V31H28V44H17V31H4V20H17Z"/>
+  <rect x="32" y="43" width="26" height="13" rx="3" fill="#336ada"/>
+  <rect x="32" y="41" width="26" height="11" rx="3" fill="#80c8ff"/>
+  </g>
+</symbol>
+<symbol id="point" viewBox="0 0 64 64">
+  <g stroke="#9e4c22" stroke-width="2.5" transform="rotate(25 32 29)">
+  <rect x="22" y="3" width="19" height="40" rx="4" fill="#ffbf46"/>
+  <path d="M22 39 31 54 41 39Z" fill="#ffe6be"/><path d="M27 47 31 54 35 47Z" fill="#6c4229"/>
+  <path d="M22 12V8Q22 3 26 3H37Q41 3 41 8V12Z" fill="#ff8e70"/>
+  <path d="M22 17H41M29 17V39"/></g>
+  <circle cx="17" cy="57" r="5" fill="#cf592b"/>
+</symbol>
+<symbol id="product" viewBox="0 0 64 64">
+  <g stroke="#7744c2" stroke-width="2.6" stroke-linejoin="round" fill="#c29afd">
+  <path d="m5 17 8-9 10 9 9-9 8 8-9 10 9 9-8 9-10-9-9 9-8-8 9-10Z"/>
+  <rect transform="rotate(9 46 45)" x="33" y="40" width="28" height="9" rx="3"/>
+  <circle cx="49" cy="30" r="5"/><circle cx="45" cy="58" r="4"/></g>
+</symbol>
+<symbol id="tens" viewBox="0 0 64 64">
+  <g stroke="#087d74" stroke-width="2.6" stroke-linejoin="round">
+  <path d="M11 45V17L36 5 58 18V44L34 58Z" fill="#53cab0"/>
+  <path d="M11 17 36 5 58 18 34 32Z" fill="#9bf5ce"/><path d="M34 32 58 18V44L34 58Z" fill="#27ae98"/>
+  <path d="M19 22V49M27 27V54M11 27 34 40 58 27M11 36 34 49 58 36M42 27V53M50 22V48M19 13 42 27M27 9 50 22M27 27 51 14M19 22 43 9" fill="none" stroke-width="1.6"/></g>
+</symbol>
+<symbol id="estimate" viewBox="0 0 64 64">
+  <g stroke="#996123" stroke-width="2.7" stroke-linejoin="round">
+  <rect x="40" y="35" width="12" height="27" rx="5" transform="rotate(-43 46 48)" fill="#ff9762"/>
+  <circle cx="26" cy="26" r="21" fill="#ffca51"/><circle cx="26" cy="26" r="15" fill="#fffcef"/>
+  <path d="M17 24Q22 19 26 23T35 22M17 31Q22 26 26 30T35 29" fill="none" stroke-linecap="round"/></g>
+</symbol>
+<symbol id="group" viewBox="0 0 64 64">
+  <g transform="rotate(-14 32 32)" stroke-linejoin="round" stroke-width="2.6">
+  <path stroke="#3869a9" d="M5 11H31V21Q44 15 44 26T31 31V47H5V35Q17 38 17 29T5 24Z" fill="#6bbaff"/>
+  <path stroke="#247f51" d="M33 25H59V56H47Q52 45 43 45T37 56H23V44Q10 49 11 39T23 32V25Z" fill="#87dc99"/></g>
+</symbol>
+<symbol id="tricks" viewBox="0 0 64 64">
+  <g stroke-linejoin="round" stroke-width="2.5">
+  <path stroke="#b75a1c" fill="#ffcb35" d="M35 4 9 36H27L22 60 56 22H37L44 4Z"/>
+  <path fill="#fff3bf" d="M36 8 17 32 23 31 39 8Z"/>
+  <path stroke="#bd4e50" fill="#ff937e" d="M12 7 14 13 21 15 14 17 12 24 10 17 4 15 10 13ZM52 42 54 47 60 49 54 51 52 57 50 51 44 49 50 47Z"/></g>
+</symbol>
+<symbol id="geometry" viewBox="0 0 64 64">
+  <g stroke="#5444a0" stroke-width="2.6" stroke-linejoin="round">
+  <path d="M9 55 28 12 34 18 16 51ZM35 11 54 56 46 50 28 18Z" fill="#ad9cff"/>
+  <path d="M15 30Q31 41 49 29M31 27V42" fill="none"/>
+  <rect x="28" y="3" width="7" height="10" fill="#9f91fe"/>
+  <circle cx="31.5" cy="16" r="9" fill="#ffbd6d"/><circle cx="31.5" cy="16" r="3" fill="#fff"/></g>
+</symbol>
+</svg>

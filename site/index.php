@@ -11,7 +11,8 @@ try {
     try {
         $lesson = loadLesson($settings['db']);
     } catch (PDOException $dbError) {
-        if (!in_array((int) $dbError->getCode(), [2002, 2003, 2005], true)) {
+        $previewWithoutDriver = PHP_SAPI === 'cli-server' && !in_array('mysql', PDO::getAvailableDrivers(), true);
+        if (!$previewWithoutDriver && !in_array((int) $dbError->getCode(), [2002, 2003, 2005], true)) {
             throw $dbError;
         }
         error_log('Lernhaus DB unreachable (' . $dbError->getCode() . '), serving bundled content');
@@ -28,7 +29,9 @@ try {
 } catch (Throwable $e) {
     http_response_code(503);
     error_log('Lernhaus lesson unavailable (' . get_class($e) . ', ' . $e->getCode() . ')');
-    exit('Die Lektion konnte nicht geladen werden. Bitte Konfiguration und Datenbank prüfen.');
+    exit('<!doctype html><html lang="de-CH"><meta charset="utf-8"><title>Lernhaus</title>'
+        . '<p>Die Französischlektion konnte nicht geladen werden. Bitte Konfiguration und Datenbank prüfen.</p>'
+        . '<a href="mathe.php">Weiter zur Mathematik</a></html>');
 }
 ?>
 <!doctype html>
@@ -46,12 +49,12 @@ try {
   <header>
     <div class="wrap header-row">
       <a class="brand" href="#hoeren"><img width="42" height="42" src="assets/logo.svg" alt="">Lernhaus</a>
+      <?php $subject = 'fr'; require __DIR__ . '/subjects.php'; ?>
       <nav aria-label="Übungen">
         <a href="#hoeren" data-icon="headphones">Hörtraining</a>
         <a href="#woerter" data-icon="book">Wortschatz</a>
         <a href="#zeichnen" data-icon="pencil">Zeichentest</a>
       </nav>
-      <div class="subject"><span class="flag"></span>Französisch</div>
       <button type="button" class="icon-button help" data-icon="help" aria-label="Hilfe"></button>
     </div>
   </header>

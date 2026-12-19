@@ -15,6 +15,10 @@ if ($path === '/api.php') {
     require __DIR__ . '/api.php';
     return true;
 }
+if ($path === '/mathe.php') {
+    require __DIR__ . '/mathe.php';
+    return true;
+}
 if (preg_match('~^/assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:svg|mp3|css|js|woff2|txt)$~D', $path)) {
     return false;
 }

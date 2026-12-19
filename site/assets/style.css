@@ -21,11 +21,14 @@ svg{display:block}
 header{background:#fff;border-bottom:1px solid var(--border)}
 .header-row{height:80px;display:flex;align-items:center;gap:24px}
 .brand{font-size:26px;letter-spacing:-1px;gap:8px;font-weight:950}
-nav{margin:auto;display:flex;gap:7px}
+nav{margin-left:auto;display:flex;gap:7px}
 nav a{color:#566681;padding:12px 16px;border-radius:13px}
 nav a[aria-current]{background:var(--mist);color:var(--link)}
 nav a:hover,.link-button:hover:not(:disabled),.icon-button:hover{color:var(--link);background-color:#f1f5ff}
-.subject{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:800}
+.subjects{display:flex;align-items:center;gap:4px;background:#f1f4fa;border:1px solid #e5eaf3;border-radius:16px;padding:4px;font-size:15px}
+.subjects a{color:#526483;padding:9px 14px;border-radius:11px}
+.subjects a:hover{color:var(--link)}
+.subjects a[aria-current]{background:#fff;color:var(--link);box-shadow:0 1px 4px #243c7629}
 .flag{display:inline-block;background:linear-gradient(90deg,#2856ba 33.3%,#fff 33.3% 66.6%,#f05f59 66.6%);width:25px;height:18px;border-radius:4px;box-shadow:0 0 0 1px #dbe1eb}
 .icon-button,.play-symbol{display:inline-grid;place-items:center;flex-shrink:0}
 .icon-button{height:38px;width:38px;border-radius:50%;color:var(--soft)}
@@ -215,7 +218,7 @@ dialog .close{float:right}
   .header-row{flex-wrap:wrap;height:auto;row-gap:7px;padding:10px 0}
   nav{width:100%;justify-content:space-between;order:1;gap:2px}
   nav a{flex:1;justify-content:center;padding:10px 4px;font-size:15px}
-  .subject{margin-left:auto}
+  .subjects{margin-left:auto}
   #game{grid-template-columns:1fr;gap:16px}
   #panel{gap:12px;min-height:0;padding:18px}
   #panel>h2{display:none}
@@ -243,7 +246,8 @@ dialog .close{float:right}
   .brand{font-size:21px;gap:5px}
   .brand img{width:34px;height:34px}
   nav a{font-size:clamp(11px,3.35vw,15px);padding:10px 2px;gap:.33em}
-  .subject{font-size:13px;gap:6px}
+  .subjects{font-size:14px;padding:3px;gap:2px}
+  .subjects a{padding:9px 10px;gap:6px}
   .flag{width:19px;height:14px}
   .help{width:32px;height:32px;font-size:15px}
   .title-row{padding:14px 0;gap:8px}
@@ -279,6 +283,21 @@ dialog .close{float:right}
   .floor-label{font-size:3cqw}
   .spot span{width:4.3cqw;height:4.3cqw;font-size:4cqw}
   .phrase{font-size:14px}
+}
+@media(min-width:921px) and (max-width:1090px){
+  .header-row{gap:10px}
+  .brand{font-size:21px}
+  nav a,.subjects a{padding-inline:8px;font-size:14px}
+}
+@media(max-width:515px){
+  .header-row{column-gap:7px;justify-content:space-between}
+  .subjects{margin-inline:auto}
+  .brand{font-size:0;gap:0}
+  .subjects a{font-size:clamp(12px,3.5vw,15px);padding-inline:8px}
+  .help{margin-left:0}
+}
+@media(max-width:360px){
+  .subjects .icon,.subjects .flag{display:none}
 }
 @media(max-width:375px){
   .title-row h1{font-size:22px}

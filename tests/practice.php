@@ -26,7 +26,7 @@ verify(preg_match('/<FilesMatch "([^"]+)">/', $apache, $match) === 1, 'Missing A
 foreach (['.env', '.env.example', '.env.bak', 'config.php', 'router.php'] as $name) {
     verify(preg_match('/' . $match[1] . '/', $name) === 1, 'Unprotected ' . $name);
 }
-foreach (['index.php','api.php','practice.js','lesson.mp3'] as $name) {
+foreach (['index.php','mathe.php','api.php','practice.js','lesson.mp3'] as $name) {
     verify(preg_match('/' . $match[1] . '/', $name) === 0, 'Blocked asset ' . $name);
 }
 $fixture = tempnam(sys_get_temp_dir(), 'lesson');
