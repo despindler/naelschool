@@ -1,17 +1,20 @@
+import { level } from './profile.js';
+import { nextSeed, wordRound } from './practice.js';
 import { $, lesson, esc, icon, listen, player, stopAudio, progress, play } from './ui.js';
+import { reward } from './wallet.js';
 
 const root = $('#words');
 const entries = group => Object.entries(group.items).map(([id, [fr, de]]) => ({id, fr, de}));
 let groupIndex = 0;
 let covered = false;
 let quiz = null;
-let offset = 0;
 
 function wordList() {
   const group = lesson.groups[groupIndex];
   const words = entries(group);
   $('#intro').textContent = 'Hör dir die französischen Wörter und Sätze an.';
-  $('#progress').innerHTML = `<button class="primary" id="quiz">${icon('headphones')}Hörquiz starten</button>`;
+  $('#progress').innerHTML = `<button class="primary" id="quiz">${icon('headphones')}Hörquiz starten</button>
+    <button class="link-button" id="all-words">Alle Lernziele mischen</button>`;
   const buttons = lesson.groups.map(({book, goal}, i) =>
     `<button data-group="${i}" aria-pressed="${groupIndex === i}">${book === 'plus' ? 'Plus' : 'Lernziel'} ${goal}</button>`).join('');
   root.innerHTML = `<div class="filters">${buttons}</div>
@@ -28,21 +31,15 @@ function wordList() {
     </div>`;
 }
 
-function startQuiz() {
-  const pool = entries(lesson.groups[groupIndex]);
-  const set = pool.slice(offset, offset + 5);
-  offset = (offset + set.length) % pool.length;
-  quiz = {pool, set, step: 0, correct: 0, review: [], missed: false};
+function startQuiz(group = groupIndex) {
+  const seed = (nextSeed('words' + group) + 999999) % 1000000;
+  const set = wordRound(lesson.groups, group, seed, level);
+  quiz = {set, group, step:0, correct:0, review:[], missed:false};
   renderQuiz(true);
 }
 
 function answers() {
-  const {pool, step, set} = quiz;
-  const word = set[step];
-  const index = pool.indexOf(word);
-  const choices = [1,2].map(i => pool[(index + i) % pool.length]);
-  choices.splice((index * 2 + 1 + offset) % 3, 0, word);
-  return choices.map(option => `<button class="translation" data-answer="${esc(option.id)}">
+  return quiz.set[quiz.step].choices.map(option => `<button class="translation" data-answer="${esc(option.id)}">
     ${esc(option.de)}</button>`).join('');
 }
 
@@ -83,6 +80,7 @@ function answer(button) {
   }
   if (quiz.missed) quiz.review.push(word);
   else quiz.correct++;
+  reward('fr:word:' + word.id, quiz.missed ? 'corrected' : 'first');
   root.querySelectorAll('.translation').forEach(el => el.disabled = true);
   button.classList.add('correct');
   status.innerHTML = `<p>Richtig! <span lang="fr">${esc(word.fr)}</span> · ${esc(word.de)}</p>
@@ -103,7 +101,6 @@ $('main').addEventListener('click', event => {
   stopAudio();
   if (btn.dataset.group !== undefined) {
     groupIndex = Number(btn.dataset.group);
-    offset = 0;
     wordList();
     root.querySelector('[aria-pressed=true]').focus({preventScroll:true});
   }
@@ -115,7 +112,8 @@ $('main').addEventListener('click', event => {
   if (btn.dataset.answer) answer(btn);
   switch (btn.id) {
     case 'cover': covered = !covered; wordList(); $('#cover').focus({preventScroll:true}); break;
-    case 'quiz': startQuiz(); break;
+    case 'all-words': startQuiz(lesson.groups.length); break;
+    case 'quiz': startQuiz(quiz?.group); break;
     case 'back': quiz = null; wordList(); break;
     case 'continue': quiz.step++; quiz.missed = false; renderQuiz(true); break;
   }

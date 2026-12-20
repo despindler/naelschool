@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { advice, localRound, prepareRound } from '../site/assets/practice.js';
+import { suggestion } from '../site/assets/profile.js';
+import { atLevel, wordRound, advice, localRound, prepareRound } from '../site/assets/practice.js';
 import { roomList, solution, sketchPosition } from '../site/assets/rules.js';
 
 const catalog = JSON.parse(execFileSync('php', ['-r',
@@ -39,3 +40,34 @@ assert.equal(sketchPosition('lit',.87,.5),'right');
 assert.equal(sketchPosition('armoire',.5,.5),null);
 assert.equal(sketchPosition('armoire',-.1,.2),null);
 console.log('Adaptive contrasts, valid placements and sketch geometry OK');
+
+const {groups, tasks} = JSON.parse(execFileSync('php',['-r',
+  'require "site/lesson.php"; echo json_encode(packagedLesson());'],
+  {cwd:fileURLToPath(new URL('..', import.meta.url))}));
+for (const level of [0,1,2]) {
+  const positions = new Set();
+  for (const [i, task] of tasks.entries()) {
+    const {options} = atLevel(task,level,i+1);
+    assert.equal(new Set(options).size, 2*(level+1));
+    assert(options.includes(task.item));
+    positions.add(options.indexOf(task.item));
+  }
+  assert(positions.size > 1);
+  for (let index = 0; index <= groups.length; index++) {
+    const keys = (groups[index] ? [groups[index]] : groups).flatMap(group => Object.keys(group.items));
+    const heard = [];
+    for (let n=0; n < Math.ceil(keys.length/5); n++) {
+      for (const word of wordRound(groups,index,n,level)) {
+        assert.equal(new Set(word.choices.map(w=>w.de)).size,level+2);
+        assert(word.choices.some(w=>w.id === word.id));
+        heard.push(word.id);
+      }
+    }
+    assert.deepEqual(heard.sort(),keys.sort());
+  }
+  assert.equal(new Set(localRound(catalog,'mix',11,level).map(t=>t.id)).size,5);
+}
+assert.match(suggestion([true,true,true,true,false],1),/Schwer/);
+assert.match(suggestion([false,true,true,false,false],1),/Leicht/);
+assert.equal(suggestion([true,true],1),'');
+console.log('Levels, unambiguous vocabulary choices, coverage and suggestions OK');

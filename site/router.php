@@ -11,12 +11,28 @@ if ($path === '/' || $path === '/index.php') {
     require __DIR__ . '/index.php';
     return true;
 }
+if ($path === '/manage') {
+    header('Location: manage/');
+    return true;
+}
+if ($path === '/manage/' || $path === '/manage/index.php') {
+    require __DIR__ . '/manage/index.php';
+    return true;
+}
+if ($path === '/konto.php' || $path === '/progress.php') {
+    require __DIR__ . $path;
+    return true;
+}
 if ($path === '/api.php') {
     require __DIR__ . '/api.php';
     return true;
 }
 if ($path === '/mathe.php') {
     require __DIR__ . '/mathe.php';
+    return true;
+}
+if ($path === '/angeln.php') {
+    require __DIR__ . '/angeln.php';
     return true;
 }
 if (preg_match('~^/assets/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:svg|mp3|css|js|woff2|txt)$~D', $path)) {

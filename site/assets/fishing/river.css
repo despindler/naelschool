@@ -1,0 +1,153 @@
+.fishing{--green:#096b67;--mint:#e2f7f3}
+.fishing .help{margin-left:auto}
+.fishing .primary{justify-content:center}
+.fish-heading,.fish-links,.kit-title,#kit a,.store-head,.departments,.study,.cost,.local-fish{display:flex;align-items:center}
+.fish-heading,.kit-title,.store-head{justify-content:space-between;gap:15px}
+.fish-heading{margin:28px 0 22px}
+.fish-links,.departments{gap:5px}
+.fish-links{border:1px solid var(--border);background:white;padding:5px;border-radius:17px;box-shadow:var(--shadow)}
+.fish-links a,.departments a{font-weight:850;justify-content:center;color:var(--soft);padding:9px 20px;border-radius:12px}
+.fish-links a[aria-current]{color:white;background:var(--green)}
+.fish-links a:hover:not([aria-current]),.departments a:hover,.departments a[aria-current]{color:var(--green);background:var(--mint)}
+.waterside{display:grid;grid-template-columns:minmax(0,2.13fr) minmax(300px,1fr);gap:22px}
+#scene{border-radius:24px;position:relative;overflow:hidden;align-self:start;box-shadow:var(--shadow);background:#8dcfe1 url(river.svg) center/100% 100%;isolation:isolate}
+#scene>svg{width:100%;height:auto}
+.hut,#markers button{position:absolute;transform:translate(-50%,-50%);background:#113e50e8;box-shadow:0 3px 7px #16314e33;border:2px solid #ffffffbb;border-radius:40px;color:white;font-size:15px;padding:6px 12px;gap:5px;white-space:nowrap}
+.hut{left:17%;top:10%;background:#fff6d9;color:#754314;border-color:#d49549;padding:3px 14px}
+.hut:hover{background:#ffd66f}
+#markers button:hover,#markers button[aria-pressed=true]{background:#fff;color:#114d59;border-color:#f7cd56}
+#markers button[aria-pressed=true]::before{content:'';height:10px;width:10px;background:#029984;border-radius:50%;box-shadow:0 0 0 3px #ccf3e8;margin:0 3px}
+#markers button:active{transform:translate(-50%,-47%)}
+#markers .icon{width:16px;height:16px}
+#controls{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:21px;min-width:0}
+#instructions{width:100%}
+.spot-label{border-radius:20px;background:var(--mint);color:var(--green);font-weight:900;font-size:14px;padding:5px 13px;display:inline-block;margin-bottom:12px}
+#instructions h2{font-size:clamp(20px,1.95vw,25px);justify-content:center;letter-spacing:-.65px}
+#instructions p{font-size:16px;line-height:1.43;color:var(--soft);margin:12px 0 18px;text-wrap:balance}
+.local-fish{justify-content:center;gap:12px;margin-top:10px;font-size:13px;font-weight:800;color:#495e76}
+.local-fish div{width:45%}
+.local-fish .fish-art{max-width:108px;margin:auto;width:100%}
+#instructions>.fish-art{width:150px;margin:9px auto;animation:appear .4s ease-out}
+#action{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#action.hold{background:var(--green);box-shadow:0 3px #034c53}
+#action.pulling{background:#084c50;transform:translateY(2px);box-shadow:none}
+#action.hot{background:#ab4826;box-shadow:0 3px #7b2b08}
+#cancel{margin-top:9px}
+#scene[data-phase=bite]+#controls{background:#fff7d9;border-color:#f1c676}
+#meters{width:100%;font-size:14px;text-align:left;margin:0 0 15px}
+#meters label{display:flex;justify-content:space-between}
+#warning{color:#95400e}
+.meter{margin:4px 0 10px;background:#e3edf2;border-radius:9px;height:11px;overflow:hidden}
+.meter i{display:block;width:0;height:100%;background:#4164e2;border-radius:9px}
+.kit-title{margin:23px 0 11px}
+.kit-title h2{font-size:24px}
+#kit,.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+#kit a,.product{border:1px solid var(--border);background:white;border-radius:18px;border-bottom-width:3px;box-shadow:var(--shadow);min-width:0}
+#kit a{padding:14px;gap:10px}
+#kit .gear-art{width:31%;max-width:78px}
+#kit small,#kit strong{display:block}
+#kit small{font-size:13px;color:var(--soft);font-weight:750;margin-bottom:4px}
+#kit strong{font-weight:900;line-height:1.16}
+#kit .icon{margin-left:auto;color:#788bac;width:18px}
+#kit a:hover{border-color:#88acdc}
+.store-head{margin-bottom:21px}
+.departments a{border:1px solid var(--border);background:white}
+.departments a[aria-current]{border-color:#56b2a3}
+.product{padding:16px;display:flex;flex-direction:column}
+.picture{background:radial-gradient(ellipse at 50% 45%,#fff,#ecf3fa);border-radius:14px;margin-bottom:18px;padding:8px}
+.picture svg{width:100%;margin:auto;max-width:207px;filter:drop-shadow(0 5px 2px #29435515)}
+.equipped{border-color:#69baa8}
+.equipped .picture,.record.discovered .picture{background:radial-gradient(ellipse,#fff,#d7f4f0)}
+.details,.stock{color:var(--soft);font-size:14px}
+.product h2{margin:5px 0;font-size:21px;overflow-wrap:anywhere}
+.product .description{font-size:15px;color:#3a516b;margin:0 0 18px;line-height:1.4}
+.stock{margin:auto 0 9px;font-weight:800}
+.product button{min-height:47px;white-space:normal}
+.product .secondary:disabled{background:var(--mint);border-color:var(--mint);color:var(--green)}
+.product .primary:disabled{color:#51627a}
+.shop-footer{margin-top:25px}
+.shop-footer a{max-width:360px;margin:auto;text-align:center}
+.record .secondary{margin-top:auto}
+.personal{color:var(--green);font-size:16px;margin-bottom:5px}
+.record:not(.discovered) .fish-art{filter:grayscale(1);opacity:.65}
+#totals,[data-saving]{font-size:17px;font-weight:800;margin:0 0 18px;color:var(--soft)}
+[data-saving]{color:#904622}
+.fishing dialog{max-height:90dvh}
+.study{gap:9px;flex-wrap:wrap;justify-content:center}
+#purchase .gear-art{display:block;width:185px;margin:18px auto}
+#purchase .cost{gap:7px;justify-content:center;background:#fff3cf;border-radius:12px;padding:12px;font-weight:900;color:#69401b}
+#purchase #decline{margin:14px auto 0;display:flex}
+@keyframes flow{to{transform:translateX(-48px);opacity:.25}}
+@keyframes swim{to{transform:translate(56px,-6px)}}
+@keyframes appear{from{transform:scale(.7) rotate(-9deg)}}
+@keyframes ripple{from{transform:scale(.7);opacity:1}to{transform:scale(1.45);opacity:.1}}
+.water-motion{animation:flow 4s linear alternate infinite}
+.swim{animation:swim 3s ease-in-out alternate infinite}
+.swim+.swim{animation-delay:-2s}
+#ripples{animation:ripple 1.8s linear infinite}
+@media(max-width:1060px){
+  .waterside{gap:15px;grid-template-columns:1.83fr 1fr}
+  #kit a{padding:12px 9px;gap:7px;font-size:15px}
+  #controls{padding:14px}
+  #instructions p{margin:8px 0 14px}
+  .product{padding:13px}
+  .product h2{font-size:18px}
+}
+@media(max-width:920px){
+  .fish-heading{margin:17px 0}
+  .fish-links a{padding:8px 14px}
+  .waterside{display:block}
+  #controls{margin-top:13px}
+  #controls .primary,#meters{max-width:380px}
+  #instructions .local-fish{display:inline-flex;width:300px}
+  .local-fish .fish-art{width:73px}
+  #kit,.products{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #kit a{padding:13px;font-size:16px}
+  .store-head{gap:6px;flex-wrap:wrap}
+  .departments{width:100%}
+  .departments a{flex:1;padding-inline:6px}
+}
+@media(max-width:650px){
+  .fish-heading{align-items:stretch;flex-direction:column;gap:12px;margin:16px 0 12px}
+  .fish-links a{flex:1;padding:8px 2px;font-size:14px}
+  #scene{border-radius:15px}
+  .hut,#markers button{font-size:12px;min-height:30px;gap:3px;padding:4px 8px}
+  .hut{top:11%;min-height:26px;padding:2px 9px}
+  #markers .icon{width:13px}
+  #controls{margin-top:9px;padding:14px}
+  .spot-label{font-size:13px;padding:4px 10px;margin-bottom:7px}
+  #instructions .local-fish{margin-top:5px;max-width:100%;font-size:12px;gap:3px}
+  #instructions p{font-size:15px;margin:5px 0 12px}
+  #instructions>.fish-art{width:106px;margin:5px auto}
+  #controls .primary{min-height:46px}
+  #meters{margin-bottom:6px}
+  #cancel{margin-top:7px}
+  .kit-title{margin:13px 0 7px;gap:4px}
+  .kit-title h2{font-size:18px}
+  .kit-title .link-button{padding:0;font-size:13px}
+  #kit,.products{gap:9px}
+  #kit a{padding:12px 8px;font-size:14px;gap:6px}
+  #kit small{font-size:12px}
+  #kit .icon{display:none}
+  .store-head{margin-bottom:10px}
+  .departments{gap:4px}
+  .departments a{font-size:clamp(11px,3.1vw,15px);padding:9px 5px}
+  .product{padding:10px}
+  .picture{margin-bottom:11px;padding:4px}
+  .product h2{font-size:17px}
+  .product .description,.product .stock,.product .details{font-size:13px}
+  .product .description{margin-bottom:10px}
+  .product button{font-size:14px;padding:7px 4px;gap:4px}
+  .product .taler{width:18px;height:18px}
+  .product .taler::before{font-size:10px}
+  #earning{font-size:14px}
+  .shop-footer{margin-top:16px}
+}
+@media(max-width:365px){
+  .product button{font-size:12px}
+  .kit-title h2{font-size:16px}
+  #kit a{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .swim,.water-motion,#ripples,#instructions>.fish-art{animation:none}
+}

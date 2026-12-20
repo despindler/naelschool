@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require __DIR__ . '/accounts.php';
+$profile = learnerProfile('math');
 header('Cache-Control: no-store');
 ?>
 <!doctype html>
@@ -22,6 +24,7 @@ header('Cache-Control: no-store');
       <button type="button" class="icon-button help" aria-label="Hilfe" aria-haspopup="dialog">?</button>
     </div>
   </header>
+  <?php require __DIR__ . '/profile.php'; ?>
   <main class="wrap">
     <section id="valley" aria-labelledby="welcome">
       <div class="alps hero">
@@ -60,10 +63,11 @@ header('Cache-Control: no-store');
       <p>Du kannst den Dezimalpunkt oder ein Komma eingeben. Ein Tipp ist immer erlaubt. Wenn du feststeckst, kannst du nach einem Versuch den Rechenweg anschauen.</p>
       <p>Für jede gleich richtig gelöste Aufgabe gibt es einen Stern. Auch nach einem Fehler fährt die Gondel weiter, sobald du die Aufgabe löst. Am Ende kannst du knifflige Aufgaben wiederholen.</p>
       <p>Im Zeichenatelier brauchst du weisses Papier, Lineal, Geodreieck und Zirkel. Du prüfst deine Zeichnungen selbst und sammelst Häkchen.</p>
-      <p id="save-info">Deine beste Sternzahl pro Station und in der Mix-Runde, deine Häkchen und die Rundennummern bleiben auf diesem Gerät.</p>
+      <p id="save-info">Deine beste Sternzahl pro Station und in der Mix-Runde, deine Häkchen und die Rundennummern werden für jede Stufe gespeichert.</p>
+      <p><strong>Angeln</strong> · Jede Rechenaufgabe bringt einmal am Tag je nach Stufe 5, 6 oder 7 Münzen, nach einer Korrektur 3, 4 oder 5. Für eine kontrollierte Zeichnung gibt es 2. Wenn du dir die Lösung zeigen lässt, gibt es keine Münzen. Tippe auf die Münze, um den Angelladen zu öffnen.</p>
       <button class="primary">Verstanden</button>
     </form>
-    <button class="link-button" id="clear">Mathe-Fortschritt löschen</button>
+    <button class="link-button" id="clear">Fortschritt dieser Stufe löschen</button>
   </dialog>
   <script type="module" src="assets/math/main.js"></script>
 </body>

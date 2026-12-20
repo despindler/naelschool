@@ -1,3 +1,4 @@
+import { level } from './profile.js';
 import { $, lesson, icon, stopAudio } from './ui.js';
 import { advice, skills, record, nextSeed, resetRecord, prepareRound, localRound } from './practice.js';
 import { sketchPreview } from './house.js';
@@ -19,7 +20,7 @@ function recommendation() {
   }[focus];
   $('#recommendation').innerHTML = `<section class="focus-card">
     <strong>${title}</strong>
-    <p>${description}${guided ? ' Zum Einstieg hast du im Hörtraining nur zwei Bilder zur Wahl.' : ''}</p>
+    <p>${description}${guided && level === 1 ? ' Zum Einstieg hast du im Hörtraining nur zwei Bilder zur Wahl.' : ''}</p>
     ${total ? `<div class="record-title">${correct} von ${total} gleich richtig</div>
       ${counts.map(({skill, count}) => `<div class="record-row">
         <span>${skills[skill]}</span><meter min="0" max="${total}" value="${total-count}"></meter>
@@ -48,7 +49,7 @@ export function configureRounds(start) {
     chooser.close();
     const {focus, guided} = advice(record.recent);
     const seed = nextSeed();
-    const tasks = localRound(lesson.catalog, tailored ? focus : 'mix', seed);
+    const tasks = localRound(lesson.catalog, tailored ? focus : 'mix', seed, level);
     start(prepareRound(tasks, seed, tailored && guided));
   };
   $('#tailored').onclick = () => local(true);
@@ -84,7 +85,7 @@ function openAIForm(body, onResult, fallback) {
   $('#ai-title').textContent = sketch ? 'Gegenstand erkennen' : 'KI-Runde erstellen';
   $('#ai-info').textContent = sketch
     ? 'Nur dieses Bild wird an OpenAI geschickt. Sende keine Namen oder persönlichen Angaben. Die KI kann sich irren.'
-    : 'OpenAI wählt fünf Aufgaben für dich aus. Dafür senden wir die Übungsthemen und den Schwerpunkt. Dein Verlauf bleibt auf diesem Gerät.';
+    : 'OpenAI wählt fünf Aufgaben für dich aus. Dafür senden wir die Übungsthemen und den Schwerpunkt. Dein Verlauf wird nicht an OpenAI gesendet.';
   $('#sketch-preview').hidden = !sketch;
   $('#code-label').hidden = Boolean(familyCode);
   $('#family-code').disabled = Boolean(familyCode);

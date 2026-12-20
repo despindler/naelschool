@@ -1,16 +1,20 @@
+import { level, signedIn, initial, send } from '../profile.js';
 import { $, icon, announce } from '../common.js';
 import { stations, train, size, round, normalise, pairFits } from './tasks.js';
 import { geometryRound, pattern } from './geometry.js';
+import { reward } from '../wallet.js';
 
 const names = Object.fromEntries(stations.map(([id, name]) => [id, name]));
 names.mix = 'Mix-Runde';
-const key = 'lernhaus.math.bergbahn.v1';
+const key = 'lernhaus.math.bergbahn.v1' + (level === 1 ? '' : '.' + level);
 const activity = $('#activity');
 const stationIds = [...train, 'geometry', 'mix'];
 const record = {};
 let id, tasks, index, missed, retry, question;
 
-function save() {
+function save(action = 'score') {
+  if (signedIn || action === 'clearMath') send({action, station:id, best:record[id]?.best});
+  if (signedIn) return;
   try {
     localStorage.setItem(key, JSON.stringify(record));
   } catch {
@@ -18,14 +22,13 @@ function save() {
   }
 }
 
-function load() {
-  let data;
-  try { data = JSON.parse(localStorage.getItem(key)); } catch { /* Use memory only. */ }
+function load(data = initial.math) {
+  if (!signedIn) try { data = JSON.parse(localStorage.getItem(key)); } catch { /* Use memory only. */ }
   for (const station of stationIds) {
-    const {best, seed} = data?.[station] ?? {};
+    const {best, seed} = data?.[signedIn ? station + level : station] ?? {};
     record[station] = {
       best: Number.isInteger(best) && best >= 0 && best <= size(station) ? best : 0,
-      seed: Number.isSafeInteger(seed) && seed >= 0 ? seed % 60 : 0
+      seed: Number.isSafeInteger(seed) && seed >= 0 ? seed % 960 : 0
     };
   }
 }
@@ -64,11 +67,11 @@ function start(repeat = null) {
   index = 0;
   missed = [];
   retry = !!repeat;
-  tasks = repeat ?? (paper ? geometryRound() : round(id, record[id].seed));
+  tasks = repeat ?? (paper ? geometryRound(level) : round(id, record[id].seed, level));
   if (paper && record.geometry.best < tasks.length) index = record.geometry.best;
   if (!retry && !paper) {
-    record[id].seed = (record[id].seed + 1) % 60;
-    save();
+    record[id].seed = (record[id].seed + 1) % 960;
+    save('start');
   }
   $('#heading').textContent = names[id];
   document.title = names[id] + ' · Mathe-Bergbahn';
@@ -249,6 +252,7 @@ function nextButton() {
 function complete(task, shown = false) {
   if (question.solved) return;
   question.solved = true;
+  reward('math:' + task.station + ':' + task.text, shown ? 'shown' : question.failed || retry ? 'corrected' : 'first');
   if (question.failed) missed.push(task);
   moveCab(index+1);
   const title = shown ? 'So geht es' : question.failed ? 'Jetzt stimmt’s!' : 'Genau richtig!';
@@ -318,6 +322,7 @@ activity.addEventListener('click', event => {
       nextTask();
       break;
     case 'next':
+      if (id === 'geometry') reward('math:paper:' + ([5,0,10][level] + index), 'drawing');
       index++;
       if (id === 'geometry' && index < tasks.length) {
         record.geometry.best = Math.max(record.geometry.best, index);
@@ -336,13 +341,19 @@ $('.help').onclick = () => $('#help').showModal();
 $('#mix').insertAdjacentHTML('afterbegin', icon('play'));
 $('#back').insertAdjacentHTML('afterbegin', icon('arrow'));
 $('#clear').onclick = () => {
-  if (!confirm('Willst du deine Mathe-Sterne, Häkchen und Rundennummern löschen?')) return;
+  if (!confirm('Willst du deine Mathe-Sterne, Häkchen und Rundennummern dieser Stufe löschen?')) return;
   for (const station of stationIds) record[station] = {best:0,seed:0};
-  save();
+  save('clearMath');
   map();
   $('#help').close();
   announce('Mathe-Fortschritt gelöscht.');
 };
 load();
+document.addEventListener('profilechange', e => {
+  if ($('#ride').hidden) {
+    load(e.detail.math ?? {});
+    map();
+  }
+});
 window.addEventListener('hashchange',page);
 page();

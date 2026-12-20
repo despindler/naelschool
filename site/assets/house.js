@@ -100,13 +100,13 @@ function bounds() {
 }
 
 export function checkSketch(task) {
-  if (!hasDrawing()) return '';
+  if (!hasDrawing()) return {message:''};
   const box = bounds();
   const area = canvas.getBoundingClientRect();
   const x = area.left + (box.left + box.right) * area.width / (2 * canvas.width);
   const y = area.top + (box.top + box.bottom) * area.height / (2 * canvas.height);
   const unclear = 'Ich kann den Platz nicht sicher erkennen. Vergleiche deine Skizze mit dem grünen Feld.';
-  if (Math.max(box.width, box.height) < 10) return unclear;
+  if (Math.max(box.width, box.height) < 10) return {message:unclear};
   const rooms = roomList(task);
   for (const [i, element] of document.querySelectorAll('#house .room').entries()) {
     const rect = element.getBoundingClientRect();
@@ -115,11 +115,11 @@ export function checkSketch(task) {
     if (!place || box.width * area.width > canvas.width * rect.width * .75 ||
         box.height * area.height > canvas.height * rect.height * 1.2) continue;
     const errors = mistakes(task, {floor, room, place, item:task.item});
-    if (!errors.length) return 'Dein Platz stimmt! Vergleiche noch den Gegenstand.';
+    if (!errors.length) return {correct:true, message:'Dein Platz stimmt! Vergleiche noch den Gegenstand.'};
     const names = {floor:'das Stockwerk', room:'das Zimmer', place:'die Position im Zimmer'};
-    return 'Vergleiche noch einmal ' + new Intl.ListFormat('de-CH').format(errors.map(k => names[k])) + '.';
+    return {message:'Vergleiche noch einmal ' + new Intl.ListFormat('de-CH').format(errors.map(k => names[k])) + '.'};
   }
-  return unclear;
+  return {message:unclear};
 }
 
 // Local preview and transmitted bitmap are the very same black-and-white pixels.

@@ -1,17 +1,19 @@
 import { $, lesson, esc, icon, player, play, stopAudio, progress, announce } from './ui.js';
 import { furniture, renderHouse, undo, hasDrawing, checkSketch } from './house.js';
-import { remember } from './practice.js';
+import { level } from './profile.js';
+import { remember, atLevel, record, nextSeed } from './practice.js';
 import { configureRounds, recognizeSketch, closeRoundDialogs } from './rounds.js';
 import { labels, places, floors, mistakes, solution, roundSize } from './rules.js';
 import { renderWords } from './words.js';
+import { reward } from './wallet.js';
 
 const panel = $('#panel');
 const session = (start, custom = null) => ({
-  start, custom, step: 0, attempt: {}, result: '', firstTry: 0, review: new Set(), hints: false,
+  start, custom, step: 0, attempt: {}, result: '', firstTry: 0, review: new Set(), hints: level === 0,
   complete: false, placement: '', recognized: ''
 });
-const training = session(0);
-const test = session(lesson.tasks.length - roundSize);
+const training = session(((record.book ?? 0) * roundSize) % lesson.tasks.length);
+const test = session(((record.drawing ?? 0) * roundSize + lesson.tasks.length - roundSize) % lesson.tasks.length);
 let drawing, state, task;
 
 function heading(number, label) {
@@ -19,7 +21,7 @@ function heading(number, label) {
 }
 
 function answerGrid() {
-  return `<div class="choices${task.options.length === 2 ? ' two' : ''}">${task.options.map(name => `<button class="choice"
+  return `<div class="choices${task.options.length === 2 ? ' two' : task.options.length === 6 ? ' six' : ''}">${task.options.map(name => `<button class="choice"
     aria-label="${labels[name]}" aria-pressed="${name === state.attempt.item}" data-item="${name}">
     ${furniture(name)}</button>`).join('')}</div>`;
 }
@@ -55,7 +57,7 @@ function taskPanel() {
   const {attempt, result, hints, step} = state;
   const solved = result === 'right' || result === 'compare';
   const clip = task.clip || 'task-' + task.id;
-  const top = heading(1, 'Hör dir den Satz an') + player(clip, drawing || solved ? '' : task.text, hints && !solved);
+  const top = heading(1, 'Hör dir den Satz an') + player(clip, drawing || solved || level === 2 ? '' : task.text, hints && !solved);
   const next = step === roundSize - 1 ? 'Runde abschliessen' : 'Nächste Aufgabe';
   if (solved) {
     const title = drawing ? 'Vergleiche dein Bild' : 'Bravo, das stimmt!';
@@ -94,6 +96,7 @@ function feedback() {
 function showTask(focus) {
   stopAudio();
   task = state.custom ? state.custom[state.step] : lesson.tasks[state.start + state.step];
+  if (!drawing) task = atLevel(task, level, record.seed + state.step + 1);
   progress(state.step + 1, roundSize);
   $('#drawing').hidden = !drawing;
   $('#drawing').classList.toggle('locked', state.result === 'compare');
@@ -105,12 +108,13 @@ function showTask(focus) {
 }
 
 function markAttempt() {
-  if (!state.attempt.item || !state.attempt.place) return;
+  if (state.result === 'right' || !state.attempt.item || !state.attempt.place) return;
   const wrong = mistakes(task, state.attempt);
   if (!state.review.has(state.step)) remember(wrong);
   state.result = wrong.length ? 'wrong' : 'right';
   if (wrong.length) state.review.add(state.step);
   else if (!state.review.has(state.step)) state.firstTry++;
+  if (!wrong.length) reward('fr:listen:' + task.text, state.review.has(state.step) ? 'corrected' : 'first');
   showTask(wrong.length ? '.audio-main' : '#next');
   if (!wrong.length) announce('Bravo, das stimmt!');
 }
@@ -130,6 +134,7 @@ function finish() {
 
 function advance(action) {
   if (action === 'next' && state.step + 1 === roundSize) {
+    if (!state.custom) nextSeed(drawing ? 'drawing' : 'book');
     state.complete = true;
     return finish();
   }
@@ -137,7 +142,7 @@ function advance(action) {
     state.step++;
     state.result = '';
     state.attempt = {};
-    state.hints = false;
+    state.hints = level === 0;
     state.placement = '';
     state.recognized = '';
   } else {
@@ -191,7 +196,9 @@ $('#game').addEventListener('click', event => {
       break;
     case 'check': markAttempt(); break;
     case 'compare':
-      state.placement = checkSketch(task);
+      const sketch = checkSketch(task);
+      state.placement = sketch.message;
+      if (sketch.correct) reward('fr:sketch:' + task.text, 'drawing');
       state.result = 'compare';
       showTask('#next');
       break;

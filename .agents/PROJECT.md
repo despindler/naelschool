@@ -27,3 +27,21 @@ Replaced the PHP settings template with site/.env.example. Added Apache restrict
 **Implementation.** A shared header links the existing French page and a separate maths page. Seven arithmetic stations use varied problems, hints, worked solutions and retries. A mixed round asks for the final result without prompting for the intermediate calculation. Five paper drawing tasks include printable templates, self-checks and resume. The browser stores maths scores separately. No database changes, new service calls or source photos are needed. The local PHP server can preview French with the bundled lesson when the MySQL driver is missing.
 
 **Verification.** See README.md for commands. Checked generated problems independently, ran the existing French tests, and exercised the subject switch, audio and placement, all eight stations, mixed practice, retries, progress and print dimensions in local Chrome. Physical printing and production deployment remain unverified for this version.
+
+## 2026-12-20 · Shared coins and fishing
+
+**Goal.** Connect French and maths practice with a shared fishing shop, equipment, river and catch book.
+
+**Implementation.** Solved tasks award coins once per day. Four starter items and twelve optional purchases affect access, bite selection, line tension and retrieval. The four spots have eight species. The PHP entry point and all illustrations and JS ship inside site/. The wallet is browser-local and independent of MySQL. No migration is required.
+
+**Verification.** Checked purchases, rewards, favourite baits, catches and losses with node tests/fishing.mjs. Played through both subjects, purchases, reloading and catches in local Chrome, including touch, keyboard, two tabs and widths down to 320 px. The update has not been deployed.
+
+## 2026-12-20 · Levels and shared learner accounts
+
+**Goal.** Add difficulty, variety and cross-device progress with parent-managed learner names and PINs.
+
+**Implementation.** Three independent difficulty settings per subject adjust scaffolding, listening choices and rewards. The maths generators cover 3,456 equations and 15 drawings. French adds a mixed vocabulary quiz, varied distractors and listening contrasts. The PHP session and MySQL layer covers both subjects and fishing. Existing installations need database/upgrade.sql, application write permissions and a separate PARENT_ACCESS_CODE. See README.md for setup, import and verification.
+
+**Verification.** Imported schema and seed into isolated MySQL, repeated the upgrade, tested parent creation, PIN changes, legacy import, separate learners, two sessions, concurrent repeat rewards, shop and catch state. Checked the lesson UI in Chrome at phone and desktop widths. Automated checks cover the exercise pool, recommendations, vocabulary, game rules and account flow.
+
+**Limits.** The current answer, canvas and live cast are transient. Practice is self-assessed in the client. Credentials, deployment and production data remain untouched.

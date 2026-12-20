@@ -117,13 +117,16 @@ function point(i, v) {
     work:[text + ' = ' + answer, 'Prüfe, ob die Grösse zu deiner Schätzung passt.']};
 }
 
-function tens(i, v) {
-  const k = [6,3,4,7,8,2,9,5,3,4,7,6][v];
+function tens(i, v, level) {
+  const factors = level === 0 ? [6,3,4,7,8,2,9] : [6,3,4,7,8,2,9,5,3,4,7,6];
+  const k = factors[v % factors.length];
   const div = i === 1 || i === 3 || (i === 4 && v % 2);
   const power = i < 2 ? 1 : 2;
   const factor = k*10**power;
-  const n = [124+v*3, 4+v*2, 25+v*2, 16+v, 35+2*v][i];
-  const p = [2, 2, 2, 0, 3][i];
+  const simple = power === 2 && !div ? 2*(i*4 + v) : 6 + i*8 + v;
+  const n = level === 0 ? simple : level === 2 ? 1427 + v*43 + i*159 :
+    [124+v*3, 4+v*2, 25+v*2, 16+v, 35+2*v][i];
+  const p = level === 0 ? (div ? 0 : power) : level === 2 ? (div ? 2 : 3) : [2, 2, 2, 0, 3][i];
   const x = dec(div ? n*k : n, p);
   const op = div ? ' : ' : ' · ';
   const label = div ? x + op + k : k + op + x;
@@ -135,8 +138,34 @@ function tens(i, v) {
     {prompt:'Rechne in zwei Schritten.', part:{label, answer:mid}});
 }
 
-function estimate(i, v) {
+function estimate(i, v, level) {
   const m = v+2;
+  if (level !== 1) {
+    const big = level === 2;
+    const near = m*10;
+    const x = dec(near*100 + 17, 2);
+    const y = dec(near*100 - 32, 2);
+    const cases = big ? [
+      [x + ' + ' + y + ' − 3.86', 2*near-4, near + ' + ' + near + ' − 4'],
+      [x + ' − 7.96 + 19.88', near+12, near + ' − 8 + 20'],
+      [y + ' · 4.98', near*5, near + ' · 5'],
+      [x + ' : 4', near/4, near + ' : 4'],
+      [y + ' · 0.51', near/2, near + ' : 2']
+    ] : [
+      [near + ' + 19', near+20, near + ' + 20'],
+      [near + ' − 9', near-10, near + ' − 10'],
+      ['3 · ' + (near+1), near*3, '3 · ' + near],
+      [(near*2+1) + ' : 2', near, near*2 + ' : 2'],
+      [dec(near*10+2,1) + ' + 4.9', near+5, near + ' + 5']
+    ];
+    const [text, rounded, easy] = cases[i];
+    const factors = big ? [90,100,110] : [50,100,200];
+    const choices = factors.map(f => String(rounded*f/100));
+    choices.push(...choices.splice(0, (i+v*2) % 3));
+    return {type:'estimate', text, choices, answer:String(rounded),
+      prompt:'Welche Zahl liegt am nächsten am Resultat?', hint:'Rechne ungefähr mit ' + easy + '.',
+      work:[easy + ' = ' + rounded, text + ' ≈ ' + rounded]};
+  }
   const rows = [
     [(m*100+13) + ' + ' + (m*100+6), m*200+19, m*100+' + '+m*100, m*200],
     [dec(m*1000+217,2) + ' − 2.05', m*10+.12, (m*10+2)+' − 2', m*10],
@@ -154,17 +183,28 @@ function estimate(i, v) {
     work:[easy + ' = ' + rounded, text + (i===3 ? ' ≈ ' : ' = ') + Number(exact.toFixed(4))]};
 }
 
-function group(i, v) {
-  const x = v+2;
-  const sets = [
-    [[x+'.75', '3.6', '2.25'], x+3, dec(10*x+66,1)],
-    [['0.7', '4', String(x), '2.5'], 10, String(7*x)],
-    [[x+'.82', '1.4', '0.3', '0.18'], x+1, dec(10*x+27,1)],
-    [['0.4', String(x+10), '25'], 10, String(10*(x+10))],
-    [[String(x+2), '0.8', '1.5', '1.25'], 1, dec(15*(x+2),1)]
-  ];
-  const [values, target, answer] = sets[i];
+function group(i, v, level) {
+  const x = v + 2 + i*3;
   const op = [0,2].includes(i) ? ' + ' : ' · ';
+  let values, target, answer;
+  if (op === ' + ') {
+    const fraction = level === 0 ? (1 + v%9)*10 : 11 + (7*v+i*13)%79;
+    target = x + 1;
+    const extra = level === 0 ? 30 + 10*i : 141 + i*64 + v;
+    const last = level === 0 ? 0 : level === 1 ? 70 : 673 + v*13;
+    values = [dec(100*x+fraction,2), dec(extra,2), dec(100-fraction,2)];
+    if (last) values.push(dec(last,2));
+    answer = dec(100*target + extra + last,2);
+  } else {
+    const pairs = level === 0 ? [[2,0.5,1],[4,0.25,1],[2,5,10],[5,0.2,1],[4,2.5,10]] :
+      [[4,2.5,10],[0.4,25,10],[0.8,1.25,1],[0.2,50,10],[8,0.125,1],[20,0.05,1],[0.5,20,10],[0.25,40,10]];
+    const [a,b,goal] = pairs[(i+v) % pairs.length];
+    target = goal;
+    const last = level === 0 ? 10 : level === 1 ? 7 + i : 23 + v;
+    values = [String(a), String(x), String(b)];
+    if (level) values.push(dec(last,1));
+    answer = dec(target*x*last,1);
+  }
   const shift = (v+i) % values.length;
   const terms = values.slice(shift).concat(values.slice(0,shift));
   const prompt = 'Welche zwei Zahlen ergeben ' + (op === ' + ' ? 'als Summe ' : 'als Produkt ') + target + '?';
@@ -175,14 +215,14 @@ function group(i, v) {
 
 export function pairFits(task, indices) {
   if (indices.length !== 2 || indices[0] === indices[1]) return false;
-  const [a,b] = indices.map(i => Math.round(Number(task.terms[i])*100));
-  return task.op === ' + ' ? a+b === task.target*100 : a*b === task.target*10000;
+  const [a,b] = indices.map(i => Math.round(Number(task.terms[i])*1000));
+  return task.op === ' + ' ? a+b === task.target*1000 : a*b === task.target*1000000;
 }
 
-function tricks(i, v) {
+function tricks(i, v, level) {
   const n = [5,9,50,99,500,999][i];
   const power = Math.floor(i/2)+1;
-  const x = 1327 + 154*v + 137*i;
+  const x = level === 0 ? (12 + 2*v + i)*100 : level === 2 ? 10423 + 347*v + 571*i : 1327 + 154*v + 137*i;
   const halves = i % 2 === 0;
   const mid = dec(x,3-power);
   const second = halves ? ' : 2' : ' − ' + dec(x,3);
@@ -194,16 +234,60 @@ function tricks(i, v) {
     {prompt:halves ? 'Rechne mit dem Doppelten und halbiere.' : 'Rechne mit einem mehr und ziehe einmal ab.', part:{label, answer:mid}});
 }
 
+function decimalTask(station, i, v, level) {
+  const easy = level === 0;
+  const k = 2 + (v+i)%7;
+  const pointTask = station === 'point';
+  const n = 11 + 10*v + 60*i + (pointTask ? 400 : 0);
+  const x = pointTask ? 42 + 10*v + i*30 : 100 + 30*i + v*7;
+  const p = easy ? 1 : 3;
+  let text, answer, hint, work;
+  if (station === 'sum' || (station === 'point' && i < 3)) {
+    const minus = i%2 === 1;
+    const op = minus ? ' − ' : ' + ';
+    const a = easy ? x : (pointTask ? 63120 : 105080) + i*18340 + v*420;
+    const b = easy ? (pointTask ? 13 + i*2 : 13 + i + 2*v) : 47935 + v*230;
+    const c = easy ? 0 : 8600 + 300*i;
+    const mid = minus ? a-b : a+b;
+    const first = dec(a,p) + op + dec(b,p);
+    text = first + (easy ? '' : ' + ' + dec(c,p));
+    answer = dec(mid+c,p);
+    hint = easy ? 'Rechne mit Zehnteln.' : 'Schreibe die Punkte untereinander. Rechne von links nach rechts.';
+    work = [first + ' = ' + dec(mid,p)];
+    if (!easy) work.push(dec(mid,p) + ' + ' + dec(c,p) + ' = ' + answer);
+  } else {
+    const div = i%2 === 1;
+    const factor = easy ? k : k+10;
+    const base = easy ? n : n*10+3;
+    const first = div ? dec(base*factor,p) + ' : ' + factor : factor + ' · ' + dec(base,p);
+    const mid = div ? base : base*factor;
+    text = first + (easy ? '' : ' + 0.02');
+    answer = dec(mid+(easy ? 0 : 20),p);
+    hint = div ? 'Teile zuerst ohne Punkt, dann setze den Punkt wieder ein.' : 'Rechne zuerst ohne Punkt. Beachte dann die Anzahl Nachkommastellen.';
+    work = [first + ' = ' + dec(mid,p)];
+    if (!easy) work.push(dec(mid,p) + ' + 0.02 = ' + answer);
+  }
+  if (station === 'point') {
+    return {type:'point', text, answer, digits:answer.replace('.',''), work,
+      prompt:'Tippe zwischen die Ziffern, wo der Punkt fehlt.', hint:'Überschlage zuerst. ' + hint};
+  }
+  return number(text, answer, hint, work, {prompt:easy ? 'Rechne im Kopf.' : 'Rechne in mehreren Schritten.'});
+}
+
 const makers = {sum, point, product, tens, estimate, group, tricks};
 
 // A new visit to a station varies the numbers while retaining the sequence of skills.
-export function round(id, seed) {
+export const variants = 32;
+export function round(id, seed, level = 1) {
   return Array.from({length:size(id)}, (_, slot) => {
     const station = id === 'mix' ? train[slot] : id;
     const index = id === 'mix' ? (seed + slot) % size(station) : slot;
-    const task = makers[station](index, (seed + slot*5) % 12);
+    // In a mix, traverse each slot before advancing its variant.
+    const v = (id === 'mix' ? Math.floor(seed/size(station)) : seed + slot*5) % variants;
+    const task = level !== 1 && ['sum','point','product'].includes(station)
+      ? decimalTask(station, index, v, level) : makers[station](index, v, level);
     // In the mixed round the learner chooses a strategy before seeing the worked steps.
-    if (id === 'mix' && task.part) {
+    if ((id === 'mix' || level === 2) && task.part) {
       delete task.part;
       task.prompt = 'Finde einen geschickten Rechenweg.';
     }

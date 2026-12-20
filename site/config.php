@@ -60,7 +60,7 @@ function configuration(array $env): array
     $limit = (int) $daily;
     $enabled = $key !== '' && strlen($code) >= 8 && strlen($code) <= 128 && $limit > 0;
     $vision = $enabled && $drawings === 'true';
-    return ['db' => $db, 'ai' => compact('key', 'code', 'model', 'limit', 'enabled', 'vision')];
+    return ['db' => $db, 'parent' => $env['PARENT_ACCESS_CODE'] ?? '', 'ai' => compact('key', 'code', 'model', 'limit', 'enabled', 'vision')];
 }
 
 function appSettings(): array

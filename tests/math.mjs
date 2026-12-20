@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {train, size, round, pairFits, normalise} from '../site/assets/math/tasks.js';
+import {train, size, variants, round, pairFits, normalise} from '../site/assets/math/tasks.js';
 import {geometryRound, pattern} from '../site/assets/math/geometry.js';
 
 for (const value of ['0,1250',' 00.125 ','.125']) assert.equal(normalise(value),'0.125');
@@ -56,6 +56,25 @@ function verify(task) {
   }
 }
 
+const distinct = new Set();
+for (const level of [0,1,2]) {
+  const regular = new Set();
+  const mixed = new Set();
+  for (const id of [...train, 'mix']) {
+    const count = id === 'mix' ? variants * 6 : variants;
+    for (let seed = 0; seed < count; seed++) {
+      for (const task of round(id,seed,level)) {
+        verify(task);
+        if (id === 'mix' || level === 2) assert.ok(!task.part);
+        (id === 'mix' ? mixed : regular).add(task.station + ':' + task.text);
+        distinct.add(task.text);
+      }
+    }
+  }
+  assert.deepEqual(mixed,regular);
+}
+assert.equal(distinct.size, 3*variants*train.reduce((n,id)=>n+size(id),0));
+console.log(distinct.size + ' distinct equations');
 for (const id of [...train,'mix']) {
   assert.notDeepEqual(round(id,0),round(id,1));
   for (let seed=0; seed < 60; seed++) {
@@ -71,6 +90,9 @@ for (const id of [...train,'mix']) {
 assert.deepEqual(round('tricks',0).map(t => Number(t.text.split(' ')[0])),[5,9,50,99,500,999]);
 assert.equal(round('tens',0)[0].answer,'74.4');
 assert.ok(round('tens',0).some(t => t.text.includes(' : ') && Number(t.answer) < 1));
+const templates = [0,1,2].flatMap(level=>geometryRound(level));
+assert.equal(new Set(templates.map(task=>task.title)).size,15);
+assert.equal(templates.filter(t=>pattern(t,true)!==pattern(t,false)).length,6);
 const drawings = geometryRound();
 assert.equal(drawings.length,size('geometry'));
 assert.equal(drawings.filter(t => pattern(t,true) !== pattern(t,false)).length,2);
