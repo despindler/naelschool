@@ -1,6 +1,19 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__) . '/accounts.php';
+require dirname(__DIR__) . '/state.php';
+require __DIR__ . '/dashboard.php';
+
+function manageLink(int $id, int $days): string
+{
+    return './?child=' . $id . '&days=' . $days;
+}
+
+function childId(mixed $id): int
+{
+    return (int)filter_var($id, FILTER_VALIDATE_INT, ['options'=>['min_range'=>1]]);
+}
+
 try {
     $db = accounts();
     $code = appSettings()['parent'];
@@ -13,6 +26,9 @@ try {
     $message = $parent ? ($_SESSION['message'] ?? '') : '';
     unset($_SESSION['message']);
     $error = '';
+    $child = childId($_GET['child'] ?? null);
+    $days = ($_GET['days'] ?? '') === '30' ? 30 : 7;
+    $creating = false;
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         checkToken($_POST['token'] ?? null);
         if (isset($_POST['logout'])) {
@@ -33,11 +49,31 @@ try {
         } else {
             $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
             $pin = $_POST['pin'] ?? '';
-            if (!is_string($pin) || !preg_match('/^[0-9]{4,8}$/D', $pin)) {
+            $factor = filter_var($_POST['factor'] ?? DEFAULT_REWARD_FACTOR, FILTER_VALIDATE_INT);
+            $reset = isset($_POST['reset']);
+            $saving = isset($_POST['rewards']);
+            $creating = !$reset && !$saving;
+            if (!$creating) {
+                $child = childId($_POST['rewards'] ?? $_POST['reset']);
+            }
+            if (($saving && !isset($_POST['factor'])) || !in_array($factor, REWARD_FACTORS, true)) {
+                $error = 'Bitte einen gültigen Münzfaktor wählen.';
+            } elseif ($saving) {
+                // Patch only this setting in the latest row, even during play on another device.
+                $update = $db->prepare("UPDATE learners SET
+                    progress = JSON_SET(COALESCE(progress, JSON_OBJECT()), '$.rewardFactor', CAST(? AS UNSIGNED)),
+                    revision = revision + 1 WHERE id = ?");
+                $update->execute([$factor, $child]);
+                if (!$update->rowCount()) {
+                    $error = 'Unbekanntes Konto.';
+                } else {
+                    $_SESSION['message'] = 'Münzfaktor gespeichert. Ab der nächsten Aufgabe gilt ' . $factor . '×.';
+                }
+            } elseif (!is_string($pin) || !preg_match('/^[0-9]{4,8}$/D', $pin)) {
                 $error = 'Die PIN muss aus 4 bis 8 Ziffern bestehen.';
-            } elseif (isset($_POST['reset'])) {
+            } elseif ($reset) {
                 $update = $db->prepare('UPDATE learners SET pin_hash = ?, pin_version = pin_version + 1 WHERE id = ?');
-                $update->execute([password_hash($pin, PASSWORD_DEFAULT), (int) $_POST['reset']]);
+                $update->execute([password_hash($pin, PASSWORD_DEFAULT), $child]);
                 if (!$update->rowCount()) {
                     $error = 'Unbekanntes Konto.';
                 } else {
@@ -47,8 +83,10 @@ try {
                 $error = 'Bitte einen Namen mit 1 bis 40 Zeichen eingeben.';
             } else {
                 try {
-                    $insert = $db->prepare('INSERT INTO learners (name, pin_hash) VALUES (?, ?)');
-                    $insert->execute([$name, password_hash($pin, PASSWORD_DEFAULT)]);
+                    $insert = $db->prepare('INSERT INTO learners (name, pin_hash, progress) VALUES (?, ?, ?)');
+                    $insert->execute([$name, password_hash($pin, PASSWORD_DEFAULT),
+                        json_encode(['rewardFactor'=>$factor], JSON_THROW_ON_ERROR)]);
+                    $child = (int)$db->lastInsertId();
                     $_SESSION['message'] = 'Lernkonto für ' . $name . ' erstellt.';
                 } catch (PDOException $e) {
                     if (($e->errorInfo[1] ?? null) !== 1062) {
@@ -58,46 +96,37 @@ try {
                 }
             }
             if (!$error) {
-                redirectTo('./');
+                redirectTo(manageLink($child, $days));
             }
         }
     }
-    $users = $parent ? $db->query('SELECT id, name FROM learners ORDER BY name')->fetchAll(PDO::FETCH_ASSOC) : [];
+    if ($parent) {
+        $today = new DateTimeImmutable(practiceDay());
+        $users = familyAccounts($db, $today->format('Y-m-d'));
+        if ($users) {
+            if (!isset($users[$child])) {
+                $child = array_key_first($users);
+            }
+            $user = $users[$child];
+            $report = learnerDashboard($db, $child, $today, $days);
+        }
+    }
 } catch (Throwable $e) {
     unavailable($e);
+}
+if ($parent) {
+    require __DIR__ . '/overview.php';
+    exit;
 }
 accountHeader('Für Eltern', '../');
 ?>
   <?php if ($error): ?><p class="problem" role="alert"><?= html($error) ?></p><?php endif ?>
-  <?php if ($message): ?><p role="status"><?= html($message) ?></p><?php endif ?>
-  <?php if (!$parent): ?>
-    <form method="post">
-      <?= hiddenToken() ?>
-      <label>Elterncode<input name="code" type="password" autocomplete="current-password" required></label>
-      <button class="primary">Verwaltung öffnen</button>
-    </form>
-    <a class="link-button" href="../konto.php">Zur Anmeldung</a>
-  <?php else: ?>
-    <form method="post" autocomplete="off">
-      <?= hiddenToken() ?>
-      <h2>Lernkonto erstellen</h2>
-      <label>Name oder Spitzname<input name="name" maxlength="40" required></label>
-      <label>PIN mit 4 bis 8 Ziffern<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required autocomplete="new-password"></label>
-      <button class="primary">Konto erstellen</button>
-    </form>
-    <h2>Lernkonten · <?= count($users) ?></h2>
-    <?php foreach ($users as $user): ?>
-      <details>
-        <summary><?= html($user['name']) ?></summary>
-        <form method="post">
-          <?= hiddenToken() ?>
-          <label>Neue PIN mit 4 bis 8 Ziffern<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required autocomplete="new-password"></label>
-          <button class="link-button" name="reset" value="<?= $user['id'] ?>">PIN ändern</button>
-        </form>
-      </details>
-    <?php endforeach ?>
-    <form method="post"><?= hiddenToken() ?><button class="link-button" name="logout">Abmelden und zum Lernen wechseln</button></form>
-  <?php endif ?>
+  <form method="post">
+    <?= hiddenToken() ?>
+    <label>Elterncode<input name="code" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Verwaltung öffnen</button>
+  </form>
+  <a class="link-button" href="../konto.php">Zur Anmeldung</a>
 </main>
 </body>
 </html>

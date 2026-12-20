@@ -37,6 +37,16 @@ export function suggestion(history, current) {
   return score >= .8 ? 'Stark, weiter so!' : 'Bleib dran!';
 }
 
+export function coinValue(base) {
+  return base * (account?.data.rewardFactor ?? 2);
+}
+
+function updateCoinLabels() {
+  for (const label of document.querySelectorAll('[data-coins]')) {
+    label.textContent = coinValue(Number(label.dataset.coins));
+  }
+}
+
 function showLevel(results) {
   const label = document.querySelector('#level-info');
   if (!label) return;
@@ -45,8 +55,8 @@ function showLevel(results) {
   const info = location.hash === '#geometry' ? 'Lineal und Zirkel' : subject === 'math' ? ['Kurze Rechnungen','Mit Zwischenschritten','Mehrere Schritte','Grosse Zahlen','Rechenketten'][level] :
     location.hash === '#woerter' ? (level+2) + ' Antworten' :
     ['2 Bilder mit Text','4 Bilder · Text auf Wunsch', '6 Bilder · Nur hören','8 Bilder · Nur hören','10 Bilder · Nur hören'][level];
-  label.textContent = feedback || (drawing ? 'Zeichnen · 2 Münzen' :
-    (tip || info) + ' · bis zu ' + (5 + level) + ' Münzen');
+  label.textContent = feedback || (drawing ? 'Zeichnen · ' + coinValue(2) + ' Münzen' :
+    (tip || info) + ' · bis zu ' + coinValue(5 + level) + ' Münzen');
 }
 
 export function endless() {
@@ -65,7 +75,7 @@ export function progressLevel(score,total) {
 
 export function promotion(score, total) {
   return level < names.length - 1 && score >= total * .8
-    ? `<button type="button" class="secondary" data-promote>Weiter mit ${names[level+1]} · bis zu ${6+level} Münzen</button>` : '';
+    ? `<button type="button" class="secondary" data-promote>Weiter mit ${names[level+1]} · bis zu <span data-coins="${6+level}">${coinValue(6+level)}</span> Münzen</button>` : '';
 }
 
 function saveGuest(event) {
@@ -128,7 +138,9 @@ export function send(event) {
       const {data, result, revision} = await response.json();
       if (event.action === 'read' && Number(account.revision) === Number(revision)) return;
       account.revision = revision;
+      const previousFactor = coinValue(1);
       account.data = data;
+      if (coinValue(1) !== previousFactor) updateCoinLabels();
       showLevel(data.results);
       document.dispatchEvent(new CustomEvent('profilechange', {detail:data}));
       if (event.action === 'read') document.dispatchEvent(new CustomEvent('profilerefresh', {detail:data}));
@@ -148,7 +160,7 @@ export function send(event) {
 }
 
 async function offerImport() {
-  if (Number(account.revision)) return;
+  if (Object.keys(initial).some(key => key !== 'rewardFactor')) return;
   const old = {wallet:readLocal('lernhaus.angeln.v1'), math:readLocal('lernhaus.math.bergbahn.v1'),
     fr:readLocal('lernhaus.french.maison.v1')};
   if (!Object.values(old).some(Boolean)) return;
@@ -196,6 +208,7 @@ if (page) {
       modeFeedback(toggle.checked ? 'Automatischer Aufstieg ab 80 % gleich richtig.' : 'Die Runde endet wieder mit einer Übersicht.');
     };
   }
+  updateCoinLabels();
   showLevel(preferences.results);
   window.addEventListener('hashchange', () => showLevel((account?.data ?? guest).results));
   if (signedIn) {

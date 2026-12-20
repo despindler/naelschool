@@ -101,8 +101,8 @@ header('Cache-Control: no-store');
     <dialog id="info" aria-labelledby="info-title">
       <form method="dialog"><button class="icon-button close" aria-label="Schliessen">×</button></form>
       <h2 id="info-title">Münzen sammeln und angeln</h2>
-      <p>Mit jeder gelösten Aufgabe in Französisch und Mathe verdienst du <b>5 bis 9 Münzen</b>, nach einer Korrektur <b>3 bis 7</b>. Ein Tipp ist erlaubt. Aufgedeckte Lösungen bringen keine Münzen.</p>
-      <p>Für eine richtig platzierte Skizze in Französisch gibt es 2 Münzen. Jede neue Runde zählt, auch wenn du eine Aufgabe schon kennst.</p>
+      <p>Mit jeder gelösten Aufgabe in Französisch und Mathe verdienst du <b><span data-coins="5"></span> bis <span data-coins="9"></span> Münzen</b>, nach einer Korrektur <b><span data-coins="3"></span> bis <span data-coins="7"></span></b>. Ein Tipp ist erlaubt. Aufgedeckte Lösungen bringen keine Münzen.</p>
+      <p>Für eine richtig platzierte Skizze in Französisch gibt es <span data-coins="2"></span> Münzen. Jede neue Runde zählt, auch wenn du eine Aufgabe schon kennst.</p>
       <p>Unter <b>Reisen</b> im Angelladen findest du drei Expeditionen. Transport und Spezialausrüstung öffnen den ersten Platz. Das dritte Gerät öffnet jeweils den zweiten. Das Zubehör ist vor Ort automatisch aktiv.</p>
       <p>Dein Startset ist gratis. Wähle einen Platz im Fluss, wirf aus und warte, bis der Schwimmer zuckt. Tippe auf <b>Anschlagen</b>. Halte dann <b>Einholen</b> gedrückt und lasse bei hoher Spannung los. Das geht auch mit der Leertaste.</p>
       <p>Alle Köder kannst du immer wieder verwenden. Ein entkommener Fisch kostet dich nichts.</p>

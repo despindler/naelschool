@@ -53,3 +53,13 @@ Replaced the PHP settings template with site/.env.example. Added Apache restrict
 **Implementation.** Added Profi and Meister, seeded arithmetic beyond the introductory sets, more French choices and an optional Endlos mode per subject. Each fresh question has a reward identifier. The dot grid grades lines and circles, including segmented or reversed lines. Nine permanent purchases open six spots in the ocean, on polar ice and on Neris. The catch book contains 20 species. Existing account tables and environment settings work unchanged.
 
 **Verification.** Checked generated answers and construction rules, 1,200 simulated fishing fights, prices and PHP parity. Tested local Chrome with two sessions against isolated MySQL. Verified automatic progression, further rounds at Meister, same-day repeat rewards, geometry feedback, travel purchases, a live simulated catch and cross-device updates. No production changes or paid API calls.
+
+## 2026-12-20 · Parent dashboard and individual coin rewards
+
+**Goal.** Halve the default work needed for the boat, let parents adjust rewards per child and show activity and progress across both subjects.
+
+**Implementation.** Parents choose 1× to 5× in /manage/. New and existing learners default to 2×. The server applies the stored factor under the existing learner lock. Parent changes preserve purchases, earned coins and eligibility for the first browser import. The dashboard compares 7 or 30 Zurich calendar days with the preceding period, using saved outcomes and actual payouts. Corrected the recent-results key so repeated presentations contribute to one history per subject and level. Upload site/ with .htaccess and keep the server's .env. No database migration is needed.
+
+**Verification.** Ran the checks in README.md and exercised the parent page and learner sessions in local Chrome with disposable MySQL. Tested factor changes during a maths round, account isolation, history with old and new task keys, and desktop, tablet and phone layouts. A fresh learner could buy the 900-coin boat after 50 first-try Meister completions. No live site or production data was changed.
+
+**Limits.** The report measures logged tasks. It cannot reconstruct time spent, unfinished exercises or history from before account import. Sketches count towards activity and coins only.

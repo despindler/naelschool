@@ -65,7 +65,7 @@ header('Cache-Control: no-store');
       <p>Für jede gleich richtig gelöste Aufgabe gibt es einen Stern. Auch nach einem Fehler fährt die Gondel weiter, sobald du die Aufgabe löst. Am Ende kannst du knifflige Aufgaben wiederholen.</p>
       <p>Im Zeichenatelier zeichnest du direkt im Punkteraster. Tippe mit dem Lineal auf Anfang und Ende, mit dem Zirkel auf Mitte und Rand. Prüfe dein Bild und verbessere orange markierte Teile.</p>
       <p id="save-info">Deine beste Sternzahl pro Station und in der Mix-Runde und die Rundennummern werden für jede Stufe gespeichert.</p>
-      <p><strong>Angeln</strong> · Jede neue Rechnung und Zeichnung bringt je nach Stufe 5 bis 9 Münzen, nach einer Korrektur 3 bis 7. Eine aufgedeckte Lösung bringt keine Münzen. Du kannst beliebig viele Runden spielen.</p>
+      <p><strong>Angeln</strong> · Jede neue Rechnung und Zeichnung bringt je nach Stufe <span data-coins="5"></span> bis <span data-coins="9"></span> Münzen, nach einer Korrektur <span data-coins="3"></span> bis <span data-coins="7"></span>. Eine aufgedeckte Lösung bringt keine Münzen. Du kannst beliebig viele Runden spielen.</p>
       <button class="primary">Verstanden</button>
     </form>
     <button class="link-button" id="clear">Fortschritt dieser Stufe löschen</button>

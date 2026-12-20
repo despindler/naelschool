@@ -95,7 +95,7 @@ try {
       <p><strong>Zeichentest</strong> · Zeichne mit Finger, Stift oder Maus. Du kannst auch auf Papier üben und danach mit der Lösung vergleichen.</p>
       <p><strong>Merke dir die Reihenfolge</strong> · Stockwerk, Zimmer, Gegenstand, Platz. Das EG liegt direkt über dem UG.</p>
       <p><strong>Runde wählen</strong> · Nach zwei Fehlern beim gleichen Hinweis bekommst du passende Aufgaben. Deine letzten zehn Erstversuche helfen bei der Auswahl. Du kannst sie bei der Rundenauswahl löschen.</p>
-      <p><strong>Angeln</strong> · Jede Aufgabe im Hörtraining und Hörquiz bringt je nach Stufe 5 bis 9 Münzen, nach einer Korrektur 3 bis 7. Du kannst beliebig viele Runden spielen. Für eine richtig platzierte Skizze gibt es 2. Tippe auf die Münze, um den Angelladen zu öffnen.</p>
+      <p><strong>Angeln</strong> · Jede Aufgabe im Hörtraining und Hörquiz bringt je nach Stufe <span data-coins="5"></span> bis <span data-coins="9"></span> Münzen, nach einer Korrektur <span data-coins="3"></span> bis <span data-coins="7"></span>. Du kannst beliebig viele Runden spielen. Für eine richtig platzierte Skizze gibt es <span data-coins="2"></span> Münzen. Tippe auf die Münze, um den Angelladen zu öffnen.</p>
       <button class="primary" value="ok">Verstanden</button>
     </form>
   </dialog>

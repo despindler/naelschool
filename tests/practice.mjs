@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { suggestion } from '../site/assets/profile.js';
+import { coinValue, promotion, suggestion } from '../site/assets/profile.js';
 import { atLevel, wordRound, advice, localRound, prepareRound } from '../site/assets/practice.js';
 import { roomList, solution, sketchPosition } from '../site/assets/rules.js';
+
+assert.equal(coinValue(9),18);
+assert.match(promotion(5,5),/Schwer.*>14<\/span> Münzen/);
 
 const catalog = JSON.parse(execFileSync('php', ['-r',
   'require "site/practice.php"; echo json_encode(practiceCatalog());'],

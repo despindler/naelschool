@@ -135,7 +135,7 @@ function learnerProfile(string $subject): ?array
     }
 }
 
-function accountHeader(string $title, string $base = ''): void
+function accountHead(string $title, string $base, bool $dashboard = false): void
 {
     ?>
 <!doctype html>
@@ -146,7 +146,15 @@ function accountHeader(string $title, string $base = ''): void
   <title><?= html($title) ?> · Lernhaus</title>
   <link rel="icon" href="<?= $base ?>assets/logo.svg">
   <link rel="stylesheet" href="<?= $base ?>assets/style.css">
+  <?php if ($dashboard): ?><link rel="stylesheet" href="<?= $base ?>assets/manage.css"><?php endif ?>
 </head>
+    <?php
+}
+
+function accountHeader(string $title, string $base = ''): void
+{
+    accountHead($title, $base);
+    ?>
 <body class="accounts">
 <main class="card">
   <a class="brand" href="<?= $base ?>./"><img width="44" height="44" src="<?= $base ?>assets/logo.svg" alt="">Lernhaus</a>

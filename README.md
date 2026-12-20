@@ -14,7 +14,7 @@ Open [French](http://127.0.0.1:8732/), [maths](http://127.0.0.1:8732/mathe.php) 
 
 ## Deploy via FTP
 
-**Updating from the account version** only requires uploading the updated `site/` files, including the three new SVG landscapes in `assets/fishing/`. Keep the existing `.env`. The levels, drawing tools and expeditions use the existing account tables. Reload open tabs after the upload.
+**Updating from the account version** only requires uploading the updated `site/` files, including `manage/`, `assets/` and the hidden `.htaccess`. Keep the existing `.env`. The parent dashboard and reward settings use the existing account tables. No SQL update is required. Reload open tabs after the upload.
 
 1. Upload the contents of `site/` **except the live .env** to a PHP 8.1+ web directory over a secure connection. Include hidden files `.htaccess` and `.env.example`. Keep `database/`, `origs/`, source photos, scripts and tests off the web server. The entry point is `index.php` and paths work from a subdirectory.
 2. Before uploading secrets, confirm the deployed `.env.example` exists on disk and its URL returns HTTP 403 or 404. Check that `assets/practice.js` returns 200. Apache 2.4 must honour the supplied [access rules](site/.htaccess). On other servers configure equivalent blocking of dotfiles and internal PHP helpers. If the template downloads, fix access controls first. Use HTTPS.
@@ -25,13 +25,21 @@ Open [French](http://127.0.0.1:8732/), [maths](http://127.0.0.1:8732/mathe.php) 
 1. Back up the existing MySQL or MariaDB database. For an **existing French installation**, run [upgrade.sql](database/upgrade.sql) in that database. It adds three tables and is safe to re-run. Keep the old tables and seed. For a **new database**, import [schema.sql](database/schema.sql) followed by [seed.sql](database/seed.sql). Use UTF-8 and a server with JSON support.
 2. Enable PHP sessions and `pdo_mysql`. Grant the application user `SELECT` on `subjects`, `units`, `vocabulary` and `exercises`, `SELECT, INSERT, UPDATE` on `learners`, `SELECT, INSERT` on `learner_attempts` and `SELECT, INSERT, UPDATE, DELETE` on `login_limits`. A previously read-only lesson user needs these extra permissions.
 3. Set the five `DB_` values in the server's `.env`. Add `PARENT_ACCESS_CODE="your own long random passphrase"` in plain text, using a different value from the OpenAI family code. An empty parent code disables management. Upload all updated runtime files including `manage/` and hidden `.htaccess`. Preserve the server's `.env`. Set up the host to redirect HTTP to HTTPS. Account pages require HTTPS outside loopback.
-4. Open `/manage/` under the installation URL, enter the parent code and create a unique name or nickname and a 4–8 digit PIN. Leading zeroes count. Sign out of management before handing over the device. Open the same address on another device and sign in at the normal home page with that name and PIN. Expand an account in management to change the PIN. Existing sessions for that learner will need to sign in again.
+4. Open `/manage/` under the installation URL, enter the parent code and create a unique name or nickname and a 4–8 digit PIN. Leading zeroes count. Sign out of management before handing over the device. Open the same address on another device and sign in at the normal home page with that name and PIN. In management, select a child and open **PIN ändern** to change their PIN. Existing sessions for that learner will need to sign in again.
 
 **First sign-in with existing progress.** Use the original browser and HTTPS address first. Select **Spielstand übernehmen** to move that browser's old maths scores, French practice record, coins, inventory and catches into the empty account. Old maths scores go to **Mittel**. Import removes the three original browser saves after server confirmation. **Leer starten** leaves the browser data alone. Only an untouched account can import, and separate browser saves cannot be merged.
 
 **What follows the learner.** MySQL holds PIN hashes, per-subject difficulty, practice counters, recent attempts, best scores, geometry progress, rewards, purchases, equipped gear and catches. `learner_attempts` records a presentation ID and task in the task column, together with difficulty, outcome, award and time. Resetting practice in the UI clears the relevant counters and recommendations. It keeps the reward log and game. The app reads fresh data when opening a page and refreshes the wallet on return to the tab. Wait for **Gespeichert** or the checkmark before closing the browser. A connection problem displays a warning. Signed-in sessions require the database.
 
 Unfinished answers, canvas strokes and a fishing cast stay in the open tab. The original French entries and 15 tasks come from MySQL. Recordings, additional sentence combinations, arithmetic generators, geometry templates and fishing rules ship with `site/`. The server handles rewards and purchases under a per-learner lock. Correctness is assessed in the browser for family practice. The coins have no monetary value.
+
+## Parent dashboard
+
+Open **Für Eltern** at `/manage/`. Under **Lernkonten**, each name shows today's task count. Select a child and choose **7 Tage** or **30 Tage**. The period includes today in Zurich. **Vorher** compares the preceding period of the same length. The chart shows daily tasks by subject. Expand **Themen und Stufen** to see first-try results for each topic and difficulty. The level beside each subject is the child's current selection.
+
+The dashboard uses saved account attempts. First-try accuracy includes corrected answers and revealed solutions in the denominator. Recorded sketches count towards activity and earnings only. Abandoned exercises, individual retries, time spent and practice before account import are unavailable. **Verdient** sums the coins actually awarded during the period. **Guthaben** shows the current spendable balance.
+
+Choose **Münzfaktor** when creating a learner or select an existing child, choose **1×** through **5×** and press **Faktor speichern**. The preview shows the number of first-try Meister answers needed to buy the 900-coin boat starting from zero. The factor applies to future rewards across both subjects and devices. Balances, previous earnings, inventory and shop prices stay unchanged.
 
 ## Difficulty
 
@@ -49,11 +57,13 @@ Each subject starts on **Mittel**. Choose a level independently for each subject
 
 **Angeln** opens the river. The coin counter opens **Angelladen**. These are play coins. Every newly presented question can earn coins, even when practising the same material again on the same day. Re-sending the same completed attempt does not pay twice. Ordinary practice has no daily cap and uses no paid requests.
 
-| Activity | Coins |
+New and existing accounts default to **2×**, as does local preview. At 2× the boat takes 50 first-try Meister answers. Choosing 1× restores the original rewards.
+
+| Activity | Coins at 2× |
 | --- | ---: |
-| First correct attempt in French placement, vocabulary quiz, arithmetic or geometry | 5 / 6 / 7 / 8 / 9 |
-| Corrected answer in those activities | 3 / 4 / 5 / 6 / 7 |
-| Correct sketch position in French | 2 |
+| First correct attempt in French placement, vocabulary quiz, arithmetic or geometry | 10 / 12 / 14 / 16 / 18 |
+| Corrected answer in those activities | 6 / 8 / 10 / 12 / 14 |
+| Correct sketch position in French | 4 |
 | Revealing a solution, showing an empty sketch, fishing or resubmitting a completed attempt | 0 |
 
 A full starter kit is free. Select the 8 m spot and press **Auswerfen**. When the float jumps, press **Jetzt anschlagen!**. Hold **Einholen** and release when the gauge turns yellow. Resume when the tension drops. Short taps and the space bar also work. Losing a fish costs nothing.
@@ -118,6 +128,7 @@ In the first example, *dans la chambre à gauche* selects the room. *À côté d
 ```sh
 php tests/lesson.php
 php tests/practice.php
+php tests/dashboard.php
 php scripts/seed.php --check
 node tests/placement.mjs
 node tests/practice.mjs
@@ -125,13 +136,13 @@ node tests/math.mjs
 node tests/fishing.mjs
 ```
 
-For the optional account integration test, run a separate local copy with a disposable seeded database, set the environment variable `LERNHAUS_TEST_PARENT` to its test parent code and run `node tests/accounts.mjs 8732` using the local server port. It creates a test learner and exercises two independent sessions, import protection, rewards, gear, catch records and PIN revocation.
+For the optional account integration test, run a separate local copy with a disposable seeded database, set the environment variable `LERNHAUS_TEST_PARENT` to its test parent code and run `node tests/accounts.mjs 8732` using the local server port. It creates two test learners and checks dashboard access and totals, per-child factors, shared sessions, import protection, rewards, gear, catch records and PIN revocation.
 
 Use a recent Node.js version (22.7+). For a browser check, play the first instruction, select the chair and tap either side of the wardrobe on the second floor in the left room. An incorrect floor should give a specific hint. Also try a wrong answer followed by the correct one in the quiz, and a drawing stroke followed by **Zurück**.
 
 Switch to **Mathematik**. On Mittel with a fresh account, **Plus & Minus** starts with `3.4 + 2.9`. Try `63`, then `6,3`. Check the decimal-point hint and the moving gondola. In **Zeichenatelier**, draw a wrong line, check it, undo it and finish the construction. Enable **Endlos** and verify a successful round continues on the next level. Switch back to French to check playback.
 
-For a fresh fishing check on Leicht, solve one French placement and one maths exercise correctly on the first try. Spend the 10 coins on **Köder → Goldspinner**. Reload and verify the new bait is equipped, catch a fish and check the entry in **Fangbuch**.
+For a fresh fishing check on Leicht with the default factor, solve one French placement and one maths exercise correctly on the first try. Spend 10 of the 20 coins on **Köder → Goldspinner**. Reload and verify the new bait is equipped, catch a fish and check the entry in **Fangbuch**.
 
 When editing the packaged data, run `php scripts/seed.php` to regenerate the SQL. `php scripts/audio-text.php` lists the spoken scripts. Keep each audio filename in sync with its word or task key. New speech can be built locally with Python 3.12, `piper-tts==1.9.2`, `lameenc==1.9.0`, NumPy, and the [SIWIS medium model and matching .onnx.json](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/siwis/medium). Run `python scripts/audio.py PATH_TO_MODEL.onnx` to generate all clips, or append selected keys such as `task-08 table`. Listen to regenerated clips before releasing them, as synthesis can vary. No generator or model files are needed on the server.
 

@@ -23,7 +23,8 @@ $example = configuration(readSettings(__DIR__ . '/../site/.env.example'));
 verify(!$example['ai']['enabled'] && !$example['ai']['vision'] && $example['parent'] === '' && $example['db'] === null, 'Unsafe defaults');
 $apache = file_get_contents(__DIR__ . '/../site/.htaccess');
 verify(preg_match('/<FilesMatch "([^"]+)">/', $apache, $match) === 1, 'Missing Apache rule');
-foreach (['.env', '.env.example', '.env.bak', 'config.php', 'router.php', 'state.php', 'profile.php', 'accounts.php'] as $name) {
+foreach (['.env', '.env.example', '.env.bak', 'config.php', 'router.php', 'state.php', 'profile.php',
+          'accounts.php', 'dashboard.php', 'overview.php'] as $name) {
     verify(preg_match('/' . $match[1] . '/', $name) === 1, 'Unprotected ' . $name);
 }
 foreach (['index.php','mathe.php','angeln.php','api.php','konto.php','progress.php','practice.js','lesson.mp3'] as $name) {

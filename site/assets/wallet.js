@@ -1,4 +1,4 @@
-import { signedIn, initial, level, send } from './profile.js';
+import { signedIn, initial, level, send, coinValue } from './profile.js';
 import { key, restore, earn } from './fishing/tackle.js';
 
 const display = document.querySelector('#balance');
@@ -84,7 +84,7 @@ export function attemptId() {
 
 export async function reward(task, result, attempt) {
   const event = {action:'attempt', task, result, attempt};
-  const amount = {first:5+level, corrected:3+level, drawing:2, shown:0}[result];
+  const amount = coinValue({first:5+level, corrected:3+level, drawing:2, shown:0}[result]);
   const today = new Date().toDateString();
   let added = await send(event);
   if (!signedIn && amount) added = await change(state => earn(state,today,attempt,amount));

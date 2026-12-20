@@ -17,6 +17,20 @@ const FISH_LENGTHS = [[14,32],[16,40],[20,51],[24,58],[37,79],[30,65],[53,113],[
     [52,155],[30,96],[89,218],[142,360],[17,38],[25,90],[61,241],[210,510],
     [49,129],[31,83],[320,980],[109,337]];
 const STATIONS = ['sum'=>5, 'point'=>5, 'product'=>5, 'tens'=>5, 'estimate'=>5, 'group'=>5, 'tricks'=>6, 'mix'=>7, 'geometry'=>5];
+const REWARD_FACTORS = [1, 2, 3, 4, 5];
+const DEFAULT_REWARD_FACTOR = 2;
+
+function rewardFactor(array $state): int
+{
+    return $state['rewardFactor'] ?? DEFAULT_REWARD_FACTOR;
+}
+
+function baseReward(string $result, int $level): int
+{
+    return match ($result) {
+        'first' => 5 + $level, 'corrected' => 3 + $level, 'drawing' => 2, 'shown' => 0,
+    };
+}
 
 function valid(bool $condition): void
 {
@@ -97,9 +111,8 @@ function recordAttempt(PDO $db, int $id, array &$state, array $event, int $level
     $drawing = str_starts_with($task, 'math:paper:') || str_starts_with($task, 'fr:sketch:');
     $result = $event['result'] ?? '';
     valid(in_array($result, $drawing ? ['drawing'] : ['first','corrected','shown'], true));
-    $pay = match ($result) {
-        'first' => 5 + $level, 'corrected' => 3 + $level, 'drawing' => 2, 'shown' => 0,
-    };
+    $pay = baseReward($result, $level) * rewardFactor($state);
+    $subject = explode(':', $task, 2)[0];
     // Old clients send a bare task. Current clients identify each presentation.
     if (isset($event['attempt'])) {
         valid(is_string($event['attempt']) && preg_match('/^[a-f0-9]{24}$/D', $event['attempt']) === 1);
@@ -121,7 +134,7 @@ function recordAttempt(PDO $db, int $id, array &$state, array $event, int $level
     $insert->execute([$id, $task, $level, $result, $pay, $day]);
     $wallet['coins'] += $pay;
     if (!$drawing) {
-        $key = explode(':', $task, 2)[0] . $level;
+        $key = $subject . $level;
         $recent = $state['results'][$key] ?? [];
         $recent[] = $result === 'first';
         $state['results'][$key] = array_slice($recent, -10);
@@ -177,14 +190,16 @@ function importBrowser(array $old): array
 
 function applyEvent(PDO $db, array $row, array &$state, array $event): mixed
 {
-    $state['wallet'] ??= newWallet();
     $level = bounded($event['level'] ?? 1, 4);
     $action = $event['action'] ?? '';
+    if ($action === 'import') {
+        // Parent settings can predate first sign-in. Every learner write creates a wallet.
+        valid(!array_diff_key($state, ['rewardFactor'=>true]) && is_array($event['old'] ?? null));
+        $state += importBrowser($event['old']);
+        return true;
+    }
+    $state['wallet'] ??= newWallet();
     switch ($action) {
-        case 'import':
-            valid(!$row['revision'] && is_array($event['old'] ?? null));
-            $state = importBrowser($event['old']);
-            break;
         case 'continuous':
             $subject = $event['subject'] ?? '';
             valid(in_array($subject, ['fr','math'], true) && is_bool($event['enabled'] ?? null));
