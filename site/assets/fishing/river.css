@@ -151,3 +151,51 @@
 @media(prefers-reduced-motion:reduce){
   .swim,.water-motion,#ripples,#instructions>.fish-art{animation:none}
 }
+#places,.trip-options,#passport{display:grid;gap:12px}
+#places{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.trip-options,#passport,#store:has(#trips:not([hidden])) #shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+.place-card,#passport a{background:#fff;padding:6px;gap:13px;border:2px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+.place-card img{width:38%;max-width:106px;border-radius:10px}
+.place-card small,#passport small{display:block;font-weight:750;color:var(--soft);margin-top:2px}
+.place-card[aria-current],.place-card:hover,#passport a.ready{border-color:#22a391;color:var(--green);background:var(--mint)}
+.place-card strong{font-size:17px;font-weight:900}
+#passport{margin:14px 0}
+#passport .gear-art{width:28%;max-width:80px}
+.trip-info{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;line-height:1.4}
+.trip-info a{flex-shrink:0}
+#scene[data-area=ice] .swim,#scene[data-area=ice] .water-motion{display:none}
+#scene[data-area=nova] .swim{fill:#aefff2}
+#scene[data-area=nova] #wire{stroke:#90fff7}
+#scene[data-area=nova] #float{filter:drop-shadow(0 0 6px #fff)}
+#collection .product:nth-child(n+17) .picture{background:radial-gradient(ellipse,#34377d,#19183f)}
+#collection .product:nth-child(n+17) .fish-art{filter:drop-shadow(0 0 5px #a3edf499);opacity:1}
+@media(max-width:1030px){
+  .store-head{flex-wrap:wrap}
+  #places,.trip-options,#passport{gap:7px}
+  .place-card,#passport a{gap:8px}
+  .place-card strong{font-size:15px}
+  .place-card small{font-size:12px}
+}
+@media(max-width:760px){
+  #places{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+  .place-card,#passport a{gap:6px;padding:4px;border-radius:12px}
+  .place-card strong{font-size:14px}
+  .place-card small{font-size:11px}
+  .place-card img{width:34%;height:43px;object-fit:cover}
+  #passport a,.trip-options .place-card{flex-direction:column;text-align:center;font-size:13px;line-height:1.2}
+  .trip-options .place-card img{width:100%;max-width:none}
+  #passport .gear-art{width:55%}
+  #store:has(#trips:not([hidden])) #shelf{grid-template-columns:1fr}
+  #trips:not([hidden])+#shelf .product{display:grid;grid-template-columns:35% minmax(0,1fr);gap:4px 13px;align-items:center}
+  #trips:not([hidden])+#shelf .picture{grid-row:1/5;margin:0;align-self:stretch;display:grid;align-items:center}
+  #trips:not([hidden])+#shelf :is(h2,.stock,.description){margin:0}
+  #trips:not([hidden])+#shelf button{grid-column:1/3;margin-top:5px}
+  .trip-info{font-size:14px}
+  .trip-info a{padding:8px;font-size:14px}
+  .departments a{font-size:clamp(11px,3.2vw,15px);padding-inline:3px}
+}
+@media(max-width:365px){
+  .place-card strong,#passport a{font-size:12px}
+  .place-card small{font-size:10px}
+  .departments{flex-wrap:wrap}
+}

@@ -7,7 +7,7 @@ export const stations = [
   ['estimate', 'Überschlagen', 'Resultate abschätzen'],
   ['group', 'Zahlenpaare', 'Geschickt zusammenfassen'],
   ['tricks', 'Rechentricks', 'Mal 5, 50, 500, 9, 99, 999'],
-  ['geometry', 'Zeichenatelier', 'Figuren und Muster auf Papier']
+  ['geometry', 'Zeichenatelier', 'Linien, Kreise und Muster']
 ];
 
 export const train = stations.slice(0, -1).map(([id]) => id);
@@ -52,7 +52,7 @@ function sum(i, v) {
     { prompt: 'Rechne in zwei Schritten.', part: {label, answer: mid} });
   return number(text, answer, 'Schreibe die Punkte untereinander. Fülle leere Stellen rechts mit Nullen auf.',
     ['Von rechts nach links rechnen. Den Punkt in derselben Spalte setzen.', text + ' = ' + answer],
-    { prompt: 'Rechne schriftlich auf Papier. Trage das Resultat ein.', column: [f(a), op, f(b)] });
+    { prompt: 'Rechne schriftlich. Trage das Resultat ein.', column: [f(a), op, f(b)] });
 }
 
 function product(i, v) {
@@ -93,11 +93,11 @@ function product(i, v) {
     const result = dec(x*k, 2);
     return number(k + ' · ' + answer, result, 'Rechne zuerst ohne Punkt. Setze ihn danach wieder zwei Stellen von rechts.',
       [k + ' · ' + x + ' = ' + x*k, x*k + ' : 100 = ' + result],
-      {prompt:'Rechne schriftlich auf Papier.'});
+      {prompt:'Rechne schriftlich.'});
   }
   return number(text, answer, 'Teile Stelle für Stelle. Setze den Punkt im Resultat, sobald du bei den Zehnteln bist.',
     [...split, 'Probe mit der Multiplikation: ' + answer + ' · ' + k + ' = ' + dec(k*x,p)],
-    {prompt:'Dividiere schriftlich auf Papier.'});
+    {prompt:'Dividiere schriftlich.'});
 }
 
 function point(i, v) {
@@ -276,6 +276,111 @@ function decimalTask(station, i, v, level) {
 
 const makers = {sum, point, product, tens, estimate, group, tricks};
 
+// Each station/slot has an independent deterministic stream after the introductory rounds.
+function freshTask(station, i, cycle, level) {
+  let seed = (Math.imul(cycle + 1, 2654435761) + train.indexOf(station)*2191 + i*7717 + level*49333) >>> 0;
+  const pick = n => {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return Math.floor(seed / 4294967296 * n);
+  };
+  const extra = Math.max(0,level-2);
+  const p = Math.min(3,level+1);
+  const factor = 10**p;
+  const fmt = n => dec(n,p);
+  if (station === 'group') {
+    const task = group(i, pick(40) + 6*level, Math.min(level,2));
+    if (level > 0) {
+      const amount = 1 + pick(99 + 100*level);
+      const plus = task.op === ' + ';
+      task.terms.push(dec(amount,extra ? 2 : 1));
+      task.text = task.terms.join(task.op);
+      const left = Math.round(Number(task.answer)*100);
+      const right = amount * (extra ? 1 : 10);
+      task.answer = plus ? dec(left+right,2) : dec(left*right,4);
+    }
+    return task;
+  }
+  if (station === 'estimate') {
+    const near = (5 + pick(30+40*level))*10;
+    const k = 2 + pick(level ? 8 : 4);
+    const a = dec(100*near + 1 + pick(80),2);
+    const b = dec(100*near - 1 - pick(80),2);
+    const [text, simple, target] = [
+      [a + ' + ' + b, near + ' + ' + near, 2*near],
+      [a + ' − ' + k + '.09', near + ' − ' + k, near-k],
+      [a + ' · ' + k, near + ' · ' + k, near*k],
+      [dec(100*near*k+1+pick(90),2) + ' : ' + k, near*k + ' : ' + k, near],
+      [b + ' · 0.5', near + ' : 2', near/2]
+    ][i];
+    const shift = extra ? ' + ' + k + '.03' : '';
+    const key = target + (extra ? k : 0);
+    const gap = Math.max(3,Math.ceil(key/[2,4,6,10,18][level]));
+    const choices = [String(key-gap),String(key+gap)];
+    choices.splice(pick(3),0,String(key));
+    return {type:'estimate', text:text+shift, choices, answer:String(key),
+      prompt:'Welche Zahl liegt am nächsten am Resultat?', hint:'Runde die Zahlen vor dem Rechnen.',
+      work:[simple + (extra ? ' + '+k : '') + ' = ' + key]};
+  }
+  if (station === 'tricks') {
+    const v = pick(1000);
+    const task = tricks(i,v % (level ? 300 : 80),Math.min(level,2));
+    if (!extra) return task;
+    const amount = 1 + pick(900*extra);
+    const out = dec(Math.round(Number(task.answer)*1000)+amount,3);
+    return number(task.text + ' + ' + dec(amount,3), out, task.hint,
+      [...task.work, task.answer + ' + ' + dec(amount,3) + ' = ' + out],
+      {prompt:'Nutze den Rechentrick und rechne dann weiter.'});
+  }
+  if (station === 'tens') {
+    const power = i < 2 ? 10 : 100;
+    const k = 2 + pick(8);
+    const div = i === 1 || i === 3 || (i === 4 && pick(2));
+    const units = 1 + pick([49,290,990,4990,9990][level]);
+    const places = div ? Math.min(level,2) : (power === 100 ? 2 : 1) + Number(level>=2);
+    const input = dec(div ? units*k : units,places);
+    const text = div ? input + ' : ' + k*power : k*power + ' · ' + input;
+    const label = div ? input + ' : ' + k : k + ' · ' + input;
+    const mid = dec(div ? units : units*k,places);
+    const answer = dec(div ? units : units*k*power,places + (div ? (power===10 ? 1 : 2) : 0));
+    const add = extra ? 1+pick(900*extra) : 0;
+    const suffix = add ? ' + ' + dec(add,3) : '';
+    const result = dec(Math.round(Number(answer)*10000)+10*add,4);
+    const steps = [label+' = '+mid,mid+(div ? ' : ' : ' · ')+power+' = '+answer];
+    if (add) steps.push(answer+suffix+' = '+result);
+    return number(text+suffix, result, 'Zerlege ' + k*power + ' in ' + k + ' und ' + power + '.', steps,
+      level < 2 ? {part:{label,answer:mid},prompt:'Rechne in zwei Schritten.'} : {prompt:'Achte auf den Dezimalpunkt.'});
+  }
+  const count = [0,0,1,1,2][level];
+  const max = [15,40,90,160,300][level]*factor;
+  const a = 2*factor + pick(max);
+  const b = 1 + pick(a-1);
+  const times = station === 'product' || (station === 'point' && i >= 3);
+  const k = 2 + pick([7,8,13,23,34][level]);
+  const minus = i%2;
+  let value = times ? (minus ? a : a*k) : (minus ? a-b : a+b);
+  let text = times ? (minus ? fmt(a*k)+' : '+k : k+' · '+fmt(a)) : fmt(a)+(minus ? ' − ' : ' + ')+fmt(b);
+  const work = [text+' = '+fmt(value)];
+  const extend = delta => {
+    const term = (delta < 0 ? ' − ' : ' + ') + fmt(Math.abs(delta));
+    text += term;
+    work.push(fmt(value)+term+' = '+fmt(value+delta));
+    value += delta;
+  };
+  for (let n=0; n<count; n++) {
+    const c = 1 + pick(Math.min(max,value));
+    extend(n === 1 && c < value ? -c : c);
+  }
+  const hint = times ? 'Rechne zuerst mal oder geteilt. Beachte die Nachkommastellen.' :
+    'Schreibe die Punkte untereinander. Rechne von links nach rechts.';
+  if (station === 'point') {
+    if (value % factor === 0) extend(1);
+    const answer = fmt(value);
+    return {type:'point', text, answer, digits:answer.replace('.',''), work, hint,
+      prompt:'Setze den fehlenden Dezimalpunkt.'};
+  }
+  return number(text, fmt(value), hint, work, {prompt:count ? 'Rechne Schritt für Schritt.' : 'Finde das Resultat.'});
+}
+
 // A new visit to a station varies the numbers while retaining the sequence of skills.
 export const variants = 32;
 export function round(id, seed, level = 1) {
@@ -283,11 +388,13 @@ export function round(id, seed, level = 1) {
     const station = id === 'mix' ? train[slot] : id;
     const index = id === 'mix' ? (seed + slot) % size(station) : slot;
     // In a mix, traverse each slot before advancing its variant.
-    const v = (id === 'mix' ? Math.floor(seed/size(station)) : seed + slot*5) % variants;
-    const task = level !== 1 && ['sum','point','product'].includes(station)
+    const cycle = id === 'mix' ? Math.floor(seed/size(station)) : seed;
+    const v = (cycle + (id === 'mix' ? 0 : slot*5)) % variants;
+    const task = level >= 3 || cycle >= variants ? freshTask(station,index,cycle,level)
+      : level !== 1 && ['sum','point','product'].includes(station)
       ? decimalTask(station, index, v, level) : makers[station](index, v, level);
     // In the mixed round the learner chooses a strategy before seeing the worked steps.
-    if ((id === 'mix' || level === 2) && task.part) {
+    if ((id === 'mix' || level >= 2) && task.part) {
       delete task.part;
       task.prompt = 'Finde einen geschickten Rechenweg.';
     }

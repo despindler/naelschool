@@ -15,7 +15,7 @@ export function roomList(task) {
   return base.map((_, index) => {
     const floor = 3 - Math.floor(index / 2);
     const room = index % 2 ? 'right' : 'left';
-    const anchor = index === goal || index === copy ? task.anchor : base[(index + number) % 10];
+    const anchor = index === goal || index === copy || (task.options.length >= 8 && (index + goal) % 3 === 0) ? task.anchor : base[(index + number) % 10];
     const spots = anchor === 'pair' ? ['between'] : ['left', 'right'];
     if (anchor === 'table') spots.push('on', 'under');
     return {floor, room, anchor, spots};

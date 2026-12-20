@@ -28,11 +28,12 @@ header('Cache-Control: no-store');
     <div class="fish-heading">
       <h1 id="title">Am Bergfluss</h1>
       <div class="fish-links" role="navigation" aria-label="Angeln">
-        <a href="#fluss">Fluss</a><a href="#shop">Angelladen</a><a href="#buch">Fangbuch</a>
+        <a href="#fluss">Angeln</a><a href="#shop">Angelladen</a><a href="#buch">Fangbuch</a>
       </div>
     </div>
     <p data-saving hidden></p>
     <section id="river" hidden>
+      <div id="places" aria-label="Reiseziele" role="navigation"></div>
       <div class="waterside">
         <div id="scene" aria-label="Angelplätze am Bergfluss">
           <svg viewBox="0 0 1000 540" aria-hidden="true">
@@ -80,6 +81,7 @@ header('Cache-Control: no-store');
           <button class="link-button" id="cancel" hidden>Wurf abbrechen</button>
         </div>
       </div>
+      <div id="passport" hidden></div>
       <div class="kit-title"><h2>Deine Ausrüstung</h2><a href="#shop" class="link-button">Zum Angelladen</a></div>
       <div id="kit"></div>
     </section>
@@ -88,8 +90,9 @@ header('Cache-Control: no-store');
         <div class="departments" role="group" aria-label="Warengruppe"></div>
         <button id="earning" class="link-button">Wie verdiene ich Münzen?</button>
       </div>
+      <div id="trips" hidden></div>
       <div class="products" id="shelf"></div>
-      <div class="shop-footer"><a href="#fluss" class="primary">Mit meiner Ausrüstung angeln</a></div>
+      <div class="shop-footer"><a href="#fluss" class="primary">Zum Angelplatz</a></div>
     </section>
     <section id="book" hidden>
       <p id="totals"></p>
@@ -98,8 +101,9 @@ header('Cache-Control: no-store');
     <dialog id="info" aria-labelledby="info-title">
       <form method="dialog"><button class="icon-button close" aria-label="Schliessen">×</button></form>
       <h2 id="info-title">Münzen sammeln und angeln</h2>
-      <p>Für jede neue Aufgabe in Französisch oder Mathe bekommst du <b>je nach Stufe 5, 6 oder 7 Münzen</b> beim ersten richtigen Versuch oder <b>3, 4 oder 5 nach einer Korrektur</b>. Ein Tipp ist erlaubt. Nur die Lösung anzuschauen bringt keine Münzen.</p>
-      <p>Ein richtig platzierter Zeichenversuch in Französisch und eine abgehakte Zeichnung in Mathe bringen je <b>2 Münzen</b>. Jede Aufgabe zählt einmal pro Tag. Mit einem Lernkonto sind Münzen, Einkäufe und Fänge auf allen Geräten dabei.</p>
+      <p>Mit jeder gelösten Aufgabe in Französisch und Mathe verdienst du <b>5 bis 9 Münzen</b>, nach einer Korrektur <b>3 bis 7</b>. Ein Tipp ist erlaubt. Aufgedeckte Lösungen bringen keine Münzen.</p>
+      <p>Für eine richtig platzierte Skizze in Französisch gibt es 2 Münzen. Jede neue Runde zählt, auch wenn du eine Aufgabe schon kennst.</p>
+      <p>Unter <b>Reisen</b> im Angelladen findest du drei Expeditionen. Transport und Spezialausrüstung öffnen den ersten Platz. Das dritte Gerät öffnet jeweils den zweiten. Das Zubehör ist vor Ort automatisch aktiv.</p>
       <p>Dein Startset ist gratis. Wähle einen Platz im Fluss, wirf aus und warte, bis der Schwimmer zuckt. Tippe auf <b>Anschlagen</b>. Halte dann <b>Einholen</b> gedrückt und lasse bei hoher Spannung los. Das geht auch mit der Leertaste.</p>
       <p>Alle Köder kannst du immer wieder verwenden. Ein entkommener Fisch kostet dich nichts.</p>
       <div class="study"><a class="secondary" href="./">Französisch üben</a><a class="secondary" href="mathe.php">Mathe üben</a></div>

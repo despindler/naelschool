@@ -1,7 +1,7 @@
-import { level } from './profile.js';
+import { level, promotion, endless, progressLevel } from './profile.js';
 import { nextSeed, wordRound } from './practice.js';
 import { $, lesson, esc, icon, listen, player, stopAudio, progress, play } from './ui.js';
-import { reward } from './wallet.js';
+import { reward, attemptId } from './wallet.js';
 
 const root = $('#words');
 const entries = group => Object.entries(group.items).map(([id, [fr, de]]) => ({id, fr, de}));
@@ -34,7 +34,7 @@ function wordList() {
 function startQuiz(group = groupIndex) {
   const seed = (nextSeed('words' + group) + 999999) % 1000000;
   const set = wordRound(lesson.groups, group, seed, level);
-  quiz = {set, group, step:0, correct:0, review:[], missed:false};
+  quiz = {set, group, ticket:attemptId(), step:0, correct:0, review:[], missed:false};
   renderQuiz(true);
 }
 
@@ -59,7 +59,8 @@ function renderQuiz(autoplay = false) {
     `<h2>${icon('star')}${correct} von ${set.length} gleich richtig!</h2>
       ${review.length ? '<p>Hör dir diese noch einmal an.</p>' + review.map(w =>
         listen(w.id, 'sound', w.fr, esc(w.fr) + ' · ' + esc(w.de), 'link-button')).join('') : ''}
-      <button class="primary" id="quiz">Weiter üben${icon('arrow')}</button>`;
+      ${promotion(correct,set.length)}
+      <button class="primary" id="quiz">Nächste Runde${icon('arrow')}</button>`;
   root.innerHTML = `<section class="card quiz">${body}
     <button id="back" class="link-button">Zurück zum Wortschatz</button></section>`;
   if (word && autoplay) {
@@ -80,7 +81,7 @@ function answer(button) {
   }
   if (quiz.missed) quiz.review.push(word);
   else quiz.correct++;
-  reward('fr:word:' + word.id, quiz.missed ? 'corrected' : 'first');
+  reward('fr:word:' + word.id, quiz.missed ? 'corrected' : 'first', quiz.ticket);
   root.querySelectorAll('.translation').forEach(el => el.disabled = true);
   button.classList.add('correct');
   status.innerHTML = `<p>Richtig! <span lang="fr">${esc(word.fr)}</span> · ${esc(word.de)}</p>
@@ -115,6 +116,16 @@ $('main').addEventListener('click', event => {
     case 'all-words': startQuiz(lesson.groups.length); break;
     case 'quiz': startQuiz(quiz?.group); break;
     case 'back': quiz = null; wordList(); break;
-    case 'continue': quiz.step++; quiz.missed = false; renderQuiz(true); break;
+    case 'continue':
+      quiz.step++;
+      if (quiz.step === quiz.set.length && endless()) {
+        progressLevel(quiz.correct,quiz.set.length);
+        startQuiz(quiz.group);
+      } else {
+        quiz.ticket = attemptId();
+        quiz.missed = false;
+        renderQuiz(true);
+      }
+      break;
   }
 });

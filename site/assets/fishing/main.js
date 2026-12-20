@@ -1,14 +1,39 @@
 import { $, icon } from '../common.js';
 import { wallet, change, notify } from '../wallet.js';
-import { items, slots, categories, gear, equip, benefit, spots, fish } from './tackle.js';
+import { items, slots, categories, gear, equip, benefit, spots, fish, areas, voyages } from './tackle.js';
 import { art, fishArt } from './art.js';
-import { showRiver, stop, selectSpot, pause, resume } from './river.js';
+import { showRiver, stop, selectSpot, currentSpot, pause, resume } from './river.js';
 
 const purchase = $('#purchase');
 const currency = '<span class="taler" aria-hidden="true"></span>';
 const titles = {fluss:'Am Bergfluss',shop:'Angelladen',buch:'Mein Fangbuch'};
 const labels = {rod:'Rute',line:'Angelschnur',bait:'Köder',reel:'Rolle'};
-let page, category = 'rod';
+let page, category = 'rod', destination = 'sea', zone = 'fluss';
+const destinations = Object.keys(areas).slice(1);
+const departments = [...slots,'travel'];
+const kitFor = area => voyages.filter(item=>item.zone===area);
+const has = item => wallet().owned.includes(item.id);
+
+function areaCards(shop = false) {
+  return Object.entries(areas).filter(([key])=> !shop || key!=='fluss').map(([key,area])=>{
+    const products = kitFor(key);
+    const unlocked = products.slice(0,2).every(has);
+    const status = key==='fluss' ? '4 Angelplätze' : !unlocked ? products.filter(has).length + ' / 3 gekauft' :
+      products.every(has) ? '2 Plätze offen' : '1 Platz offen';
+    return `<a class="place-card" href="#${shop ? 'shop-' : ''}${key}" ${key===(shop?destination:zone) ? 'aria-current="true"':''}>
+      <img src="assets/fishing/${area.image}.svg" alt="">
+      <span><strong>${area.name}</strong><small>${status}</small></span>
+    </a>`;
+  }).join('');
+}
+
+function passport() {
+  $('#places').innerHTML = areaCards();
+  $('#passport').hidden = zone === 'fluss';
+  if (zone==='fluss') return;
+  $('#passport').innerHTML = kitFor(zone).map(item=>`<a href="#shop-${zone}" class="${has(item)?'ready':''}">
+    ${art(item)}<span>${item.name}<small>${has(item)?'Dabei':item.price+' Münzen'}</small></span></a>`).join('');
+}
 
 function kit() {
   $('#kit').innerHTML = slots.map(slot => {
@@ -20,13 +45,28 @@ function kit() {
 
 function shop() {
   const {coins,owned,equipped} = wallet();
-  $('.departments').innerHTML = slots.map(slot =>
-    `<a href="#shop-${slot}" ${slot === category ? 'aria-current="page"' : ''}>${categories[slot]}</a>`).join('');
-  $('#shelf').innerHTML = gear.filter(g => g.slot === category).map(item => {
-    const selected = equipped[category] === item.id;
+  const travel = category==='travel';
+  $('#trips').hidden = !travel;
+  const list = travel ? kitFor(destination) : gear.filter(g => g.slot === category);
+  if (travel) {
+    const missing = list.slice(0,2).filter(item=>!has(item));
+    const required = missing.reduce((n,item)=>n+item.price,0);
+    const place = spots.find(s=>s.zone===destination);
+    const gap = required - coins;
+    const balance = gap > 0 ? `Dir fehlen noch ${gap} Münzen.` : 'Du hast genug Münzen!';
+    const message = missing.length ? `Für den ersten Platz brauchst du ${missing.map(item=>item.name).join(' und ')}. ${balance}` :
+      (has(list[2]) ? 'Beide Plätze sind offen!' : `${place.name} ist offen! Für den zweiten Platz brauchst du ${list[2].name}.`);
+    $('#trips').innerHTML = `<div class="trip-options">${areaCards(true)}</div><div class="trip-info"><span>${message}</span>
+      <a href="#${destination}" class="secondary">${missing.length ? 'Vorschau' : 'Angeln'} ${icon('arrow')}</a></div>`;
+  }
+  $('.shop-footer a').href = '#' + (travel ? destination : zone);
+  $('.departments').innerHTML = departments.map(slot =>
+    `<a href="#shop-${slot}" ${slot === category ? 'aria-current="page"' : ''}>${categories[slot] ?? 'Reisen'}</a>`).join('');
+  $('#shelf').innerHTML = list.map(item => {
+    const selected = travel ? has(item) : equipped[category] === item.id;
     const have = owned.includes(item.id);
     const missing = item.price - coins;
-    const tag = selected ? icon('check')+' Ausgerüstet' : have ? 'Ausrüsten' :
+    const tag = selected ? icon('check')+(travel ? ' Dabei' : ' Ausgerüstet') : have ? 'Ausrüsten' :
       `${currency} ${item.price} · Kaufen`;
     const status = !item.price ? 'Startset' : have ? 'Gekauft' :
       missing > 0 ? 'Es fehlen ' + missing + (missing === 1 ? ' Münze' : ' Münzen') : 'Verfügbar';
@@ -53,7 +93,7 @@ function book() {
       <p class="details">${entry ? entry.count + ' × gefangen' : 'Noch nicht gefangen'}</p>
       <h2>${f.name}</h2>
       ${entry ? `<strong class="personal">Rekord · ${entry.best} cm</strong>` : ''}
-      <p class="description">Lieblingsköder · ${items[f.bait].name}</p>
+      <p class="description">${areas[spots[index].zone].name} · Lieblingsköder · ${items[f.bait].name}</p>
       <button class="secondary" data-go="${index}">${spots[index].name} ${icon('arrow')}</button>
       </article>`;
   }).join('');
@@ -62,8 +102,9 @@ function book() {
 async function useItem(item, buy) {
   const ok = await change(state => equip(state,item.id,buy), {action:'equip',item:item.id,buy});
   if (!ok) return notify('Kauf nicht möglich. Prüfe deinen Münzstand.');
-  notify(item.name + ' ausgerüstet!');
-  $('.shop-footer a').focus({preventScroll:true});
+  notify(item.name + (item.zone ? ' gekauft!' : ' ausgerüstet!'));
+  if (item.zone) $('#trips .secondary').focus({preventScroll:true});
+  else $('.shop-footer a').focus({preventScroll:true});
 }
 
 function choose(item) {
@@ -71,7 +112,7 @@ function choose(item) {
   if (wallet().coins < item.price) return;
   purchase.innerHTML = `<form method="dialog"><button class="icon-button close" aria-label="Schliessen">${icon('x')}</button></form>
     <h2 id="buy-title">${item.name} kaufen?</h2>${art(item)}
-    <p>${benefit(item)}. Du rüstest den Artikel sofort aus und behältst ihn in deiner Ausrüstung.</p>
+    <p>${benefit(item)}. ${item.zone ? 'Bleibt für jede Reise dabei.' : 'Du rüstest den Artikel sofort aus und behältst ihn.'}</p>
     <p class="cost">${currency} ${wallet().coins} − ${item.price} = ${wallet().coins - item.price} Münzen übrig</p>
     <button id="buy" class="primary">Für ${item.price} Münzen kaufen</button>
     <button id="decline" class="link-button">Abbrechen</button>`;
@@ -85,6 +126,7 @@ function choose(item) {
 
 function refresh() {
   if (page === 'fluss') {
+    passport();
     kit();
     showRiver();
   } else if (page === 'shop') shop();
@@ -96,7 +138,15 @@ function openPage() {
   if (purchase.open) purchase.close();
   const hash = location.hash.slice(1);
   page = hash === 'buch' ? 'buch' : hash === 'shop' || hash.startsWith('shop-') ? 'shop' : 'fluss';
-  if (slots.includes(hash.slice(5))) category = hash.slice(5);
+  if (page==='fluss') {
+    zone = Object.hasOwn(areas,hash) ? hash : 'fluss';
+    if (spots[currentSpot()].zone!==zone) selectSpot(spots.findIndex(s=>s.zone===zone));
+  }
+  if (departments.includes(hash.slice(5))) category = hash.slice(5);
+  if (destinations.includes(hash.slice(5))) {
+    category = 'travel';
+    destination = hash.slice(5);
+  }
   $('#river').hidden = page !== 'fluss';
   $('#store').hidden = page !== 'shop';
   $('#book').hidden = page !== 'buch';
@@ -104,8 +154,8 @@ function openPage() {
     if (a.hash === '#' + page) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
-  $('#title').textContent = titles[page];
-  document.title = titles[page] + ' · Lernhaus';
+  $('#title').textContent = page==='fluss' && zone!=='fluss' ? areas[zone].name : titles[page];
+  document.title = $('#title').textContent + ' · Lernhaus';
   refresh();
   window.scrollTo(0,0);
 }
@@ -118,7 +168,7 @@ $('#collection').onclick = e => {
   const btn = e.target.closest('[data-go]');
   if (!btn) return;
   selectSpot(Number(btn.dataset.go));
-  location.hash = 'fluss';
+  location.hash = spots[currentSpot()].zone;
 };
 $('.help').innerHTML = icon('help');
 $('.close').innerHTML = icon('x');

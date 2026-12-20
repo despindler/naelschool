@@ -1,8 +1,8 @@
-import { fish, items } from './tackle.js';
+import { fish, items, missingItem } from './tackle.js';
 
 // The cast takes a snapshot of the tackle. Swapping kit affects the next cast.
-export function cast(spot, equipped, seed) {
-  if (items[equipped.rod].value < spot.distance) return null;
+export function cast(spot, equipped, seed, owned = []) {
+  if (missingItem(spot,equipped,owned)) return null;
   const random = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -14,9 +14,11 @@ export function cast(spot, equipped, seed) {
   return {
     phase:'cast', elapsed:0, tension:0, progress:0, idle:0, spot, id:species.id, cm,
     wait:(favourite ? 1.6 : 2.6) + random()*2.2,
-    power:1 + (spot.distance-8)/85 + (cm-species.min)/170,
-    strain:1-items[equipped.line].value/100,
-    speed:1+items[equipped.reel].value/100
+    power:spot.zone === 'fluss' ? 1 + (spot.distance-8)/85 + (cm-species.min)/170 :
+      ({sea:1.45,ice:1.55,nova:1.7}[spot.zone] + spot.index%2*.25 + (cm-species.min)/(species.max-species.min)*.4),
+    // The specialist kits include a stronger leader and a faster retrieval mechanism.
+    strain:(1-items[equipped.line].value/100) * (spot.zone==='fluss' ? 1 : .9),
+    speed:(spot.zone==='fluss' ? 1 : 1.3)+items[equipped.reel].value/100
   };
 }
 
@@ -43,7 +45,12 @@ export function tick(game, dt, pulling) {
       if (game.elapsed >= 5) enter(game,'missed');
       break;
     case 'fight': {
-      const effort = game.power * (1 + .27*Math.sin(4*game.elapsed));
+      const t = game.elapsed;
+      const surge = {
+        fluss:.27*Math.sin(4*t), sea:.43*Math.sin(2.4*t),
+        ice:t%2 > 1.55 ? .8 : -.14, nova:.58*Math.sin(3*t + Math.sin(2*t))
+      }[game.spot.zone];
+      const effort = game.power * (1 + surge);
       game.idle = pulling ? 0 : game.idle + dt;
       game.tension = Math.max(0, game.tension + dt * (pulling ? 33*effort*game.strain : -56));
       game.progress = Math.max(0, game.progress + dt * (pulling ? 26*game.speed/game.power : -1.9*effort));

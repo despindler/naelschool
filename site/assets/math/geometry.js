@@ -1,131 +1,177 @@
-// Geometry uses millimetres as SVG units on a printout at 100% scale.
-// The screen is a reference. Construction and comparison happen on plain paper.
-const path = d => '<path d="' + d + '"/>';
-const circle = (x,y,r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
-const dot = (x,y) => '<circle cx="' + x + '" cy="' + y + '" r=".75" fill="currentColor"/>';
-const repeat = (count, distance, shape) => Array.from({length:count}, (_,i) =>
-  '<g transform="translate(' + (distance*i) + ' 0)">' + shape + '</g>').join('');
+// Integer grid nodes allow exact checks with mouse, touch and keyboard.
+const line = (a,b) => ({kind:'line',a,b});
+const circle = (a,r) => ({kind:'circle',a,r});
+const path = (...nodes) => nodes.slice(1).map((b,i)=>line(nodes[i],b));
+const same = (a,b) => a[0] === b[0] && a[1] === b[1];
 
-function band(unit, width, first, total, reveal) {
-  return path('M10 30H' + (10 + width*total)) + repeat(first, width, unit)
-    + (reveal ? '<g stroke="#097967" transform="translate(' + (width*first) + ' 0)">' +
-      repeat(total-first, width, unit) + '</g>' : '');
+export function matches(a,b) {
+  if (a.kind !== b.kind) return false;
+  if (a.kind === 'circle') return same(a.a,b.a) && a.r === b.r;
+  return (same(a.a,b.a) && same(a.b,b.b)) || (same(a.a,b.b) && same(a.b,b.a));
 }
 
-const paper = 'Weisses Papier und Bleistift';
-const tools = paper + ', Geodreieck und Zirkel';
-const trees = path('M20 21 34 6 48 21H42L53 35H38V43H30V35H15L26 21Z');
-const house = path('M63 43V20H103V43ZM56 20 83 4 110 20ZM79 43V30H87V43M68 25H75V32H68ZM92 25H99V32H92Z');
-const diamond = path('M10 30 20 20 30 30 20 40ZM30 30 40 20 50 30 40 40Z') + circle(20,30,5);
-const wave = path('M10 30A15 15 0 0 1 40 30A15 15 0 0 0 70 30') + dot(25,30) + dot(55,30);
-
-const drawings = [
-  {
-    title:'Die Berghütte', tools:paper,
-    prompt:'Zeichne das Bild von Hand ab. Verwende kein Lineal. Achte auf die Grössen und Abstände.',
-    picture:() => '<g transform="translate(16 4)">' + trees + house + '</g>',
-    checks:['Stehen Baum und Haus auf gleicher Höhe?', 'Sitzt die Dachspitze über der Tür?', 'Stimmen die zwei Fenster und die Äste mit der Vorlage überein?']
-  },
-  {
-    title:'Das Gipfelzeichen', tools,
-    prompt:'Zeichne eine 6 cm lange Grundlinie. Gehe von der Mitte 3 cm senkrecht nach oben. Verbinde die Spitze mit den Enden. Zeichne einen Kreis mit Radius 1 cm um die Mitte der Grundlinie.',
-    picture:() => path('M50 40H110L80 10ZM80 10V40') + circle(80,40,10) + dot(80,40),
-    checks:['Ist die Grundlinie 6 cm lang?', 'Steht die 3 cm lange Höhe im rechten Winkel genau in der Mitte?', 'Ist der Kreis 2 cm breit und liegt sein Mittelpunkt auf der Linie?']
-  },
-  {
-    title:'Das Seilrad', tools,
-    prompt:'Zeichne mit dem Zirkel einen Kreis mit Radius 2 cm. Zeichne zwei Durchmesser im rechten Winkel. Verbinde ihre vier Endpunkte der Reihe nach. Zeichne in der Mitte einen Kreis mit Radius 5 mm.',
-    picture:() => circle(80,30,20) + circle(80,30,5) + path('M60 30H100M80 10V50M60 30 80 10 100 30 80 50Z'),
-    checks:['Sind die beiden Kreise 4 cm und 1 cm breit?', 'Schneiden sich die Durchmesser im Mittelpunkt im rechten Winkel?', 'Berühren alle vier Ecken den grossen Kreis?']
-  },
-  {
-    title:'Die Wellenlinie', tools:tools + ' und Lineal',
-    prompt:'Zeichne eine 12 cm lange Linie. Kopiere das Muster und führe es bis zum Ende fort. Die Halbkreise haben einen Radius von 1.5 cm.',
-    picture:reveal => band(wave,60,1,2,reveal),
-    checks:['Wechselt der Bogen jedes Mal die Seite?', 'Sind alle vier Halbkreise gleich gross?', 'Liegen die Mittelpunkte auf der Linie, jeweils 3 cm auseinander?']
-  },
-  {
-    title:'Das Gipfelband', tools:tools + ' und Lineal',
-    prompt:'Zeichne die 12 cm lange Mittellinie und übertrage das Muster. Jede Raute ist 2 cm breit und 2 cm hoch. Die Kreise haben einen Radius von 5 mm. Wie geht es weiter?',
-    picture:reveal => band(diamond,40,2,3,reveal),
-    checks:['Hast du sechs Rauten gezeichnet?', 'Liegt in jeder zweiten Raute ein Kreis, beginnend mit der ersten?', 'Sind alle Spitzen genau 1 cm von der Linie entfernt?']
-  }
-];
-
-const starterDrawings = [
-  {
-    title:'Die Tanne', tools:paper,
-    prompt:'Zeichne die Tanne von Hand ab. Beginne oben an der Spitze.',
-    picture:() => '<g transform="translate(46 5)">' + trees + '</g>',
-    checks:['Hat die Tanne zwei Astreihen?', 'Ist der Stamm unter der Spitze?', 'Sind beide Seiten etwa gleich breit?']
-  },
-  {
-    title:'Die Fahne', tools:paper + ' und Geodreieck',
-    prompt:'Zeichne eine senkrechte Linie von 4 cm. Zeichne oben rechts daran ein Rechteck von 3 cm Breite und 2 cm Höhe.',
-    picture:() => path('M65 50V10H95V30H65'),
-    checks:['Steht der Mast senkrecht?', 'Ist die Fahne 3 cm breit und 2 cm hoch?', 'Sind alle Ecken rechte Winkel?']
-  },
-  {
-    title:'Die Zielscheibe', tools,
-    prompt:'Markiere einen Punkt. Zeichne um ihn einen Kreis mit Radius 2 cm und einen zweiten mit Radius 1 cm.',
-    picture:() => circle(80,30,20) + circle(80,30,10) + dot(80,30),
-    checks:['Haben die Kreise denselben Mittelpunkt?', 'Ist der grosse Kreis 4 cm breit?', 'Ist der Abstand überall 1 cm?']
-  },
-  {
-    title:'Die Brücke', tools,
-    prompt:'Zeichne eine 12 cm lange Linie und ergänze die Halbkreise. Ihr Radius ist 1 cm.',
-    picture:reveal => band(path('M10 30A10 10 0 0 1 30 30') + dot(20,30),20,2,6,reveal),
-    checks:['Sind es sechs Bögen?', 'Zeigen alle Bögen nach oben?', 'Berühren sich die Bögen auf der Linie?']
-  },
-  {
-    title:'Das Zickzackband', tools:paper + ' und Geodreieck',
-    prompt:'Zeichne eine 12 cm lange Linie. Setze das Muster fort. Jedes Dreieck ist 2 cm breit und 1 cm hoch.',
-    picture:reveal => band(path('M10 30 20 20 30 30'),20,2,6,reveal),
-    checks:['Hast du sechs Dreiecke?', 'Sind alle Spitzen gleich hoch?', 'Liegt jede Spitze über der Mitte ihrer Grundlinie?']
-  }
-];
-
-const challengeDrawings = [
-  {
-    title:'Am Waldrand', tools:paper,
-    prompt:'Zeichne die Hütte und beide Tannen von Hand ab. Achte besonders auf die Abstände und Grössen.',
-    picture:() => '<g transform="translate(-5 6)">' + trees + house +
-      '<g transform="translate(107 9) scale(.8)">' + trees + '</g></g>',
-    checks:['Ist die rechte Tanne kleiner als die linke?', 'Passen Fenster und Tür zur Vorlage?', 'Stehen alle auf derselben Höhe?']
-  },
-  {
-    title:'Das Doppeldach', tools,
-    prompt:'Zeichne eine 8 cm lange Strecke und teile sie in zwei Hälften. Errichte über jeder Hälfte ein Dreieck mit einer 3 cm hohen Spitze über ihrer Mitte. Zeichne um beide Fusspunkte der Höhen je einen Kreis mit Radius 1 cm.',
-    picture:() => path('M40 40H120L100 10 80 40 60 10 40 40M60 10V40M100 10V40') + circle(60,40,10) + circle(100,40,10),
-    checks:['Sind die Höhen parallel und genau 3 cm lang?', 'Sind die Spitzen 4 cm auseinander?', 'Haben die Kreise je 2 cm Durchmesser?']
-  },
-  {
-    title:'Die Zirkelblume', tools,
-    prompt:'Zeichne einen Kreis mit Radius 2 cm und zwei senkrecht zueinander stehende Durchmesser. Halbiere jeden Radius. Zeichne um diese vier Mittelpunkte je einen Kreis mit Radius 1 cm.',
-    picture:() => circle(80,30,20) + path('M60 30H100M80 10V50') +
-      circle(70,30,10) + circle(90,30,10) + circle(80,20,10) + circle(80,40,10),
-    checks:['Gehen alle kleinen Kreise durch den grossen Mittelpunkt?', 'Berührt jeder kleine Kreis den Aussenkreis?', 'Sind alle vier Blütenblätter gleich gross?']
-  },
-  {
-    title:'Wellen mit Perlen', tools,
-    prompt:'Ergänze das Band auf einer 12 cm langen Linie. Grosse Halbkreise haben 1 cm Radius, die kleinen Kreise 5 mm. Achte auf den Wechsel.',
-    picture:reveal => band(path('M10 30A10 10 0 0 1 30 30A10 10 0 0 0 50 30') +
-      circle(20,25,5) + circle(40,35,5),40,1,3,reveal),
-    checks:['Wechseln die Bögen zwischen oben und unten?', 'Berühren sechs kleine Kreise die Linie?', 'Liegt jede Perle genau in ihrem Bogen?']
-  },
-  {
-    title:'Das Spiegelband', tools,
-    prompt:'Setze das Band auf einer 12 cm langen Linie fort. Die Quadrate haben 2 cm Seitenlänge. Zeichne die Diagonalen und wechsle nach jedem Quadrat die Seite.',
-    picture:reveal => band(path('M10 30V10H30V50H50V30M10 30 30 10M10 10 30 30 50 50M30 50 50 30'),40,1,3,reveal),
-    checks:['Liegen drei Quadrate oben und drei unten?', 'Teilen die Diagonalen jedes Quadrat in vier gleiche Dreiecke?', 'Treffen sich benachbarte Quadrate jeweils an einer Ecke?']
-  }
-];
-
-export function geometryRound(level = 1) {
-  return [starterDrawings,drawings,challengeDrawings][level].map(task => ({...task, type:'paper', station:'geometry'}));
+// A line drawn in two strokes through a grid point is the same construction.
+function sections(shape) {
+  if (shape.kind === 'circle') return [shape];
+  const [x,y] = shape.a;
+  const dx = shape.b[0]-x, dy = shape.b[1]-y;
+  let n = Math.abs(dx), m = Math.abs(dy);
+  while (m) [n,m] = [m,n%m];
+  const point = i => [x+i*dx/n, y+i*dy/n];
+  return Array.from({length:n},(_,i)=>line(point(i),point(i+1)));
 }
 
-export function pattern(task, reveal) {
-  return '<svg class="pattern" viewBox="0 0 160 60" role="img" aria-label="' + task.title +
-    '" fill="none" stroke="currentColor" stroke-width="0.55" stroke-linejoin="round">' + task.picture(reveal) + '</svg>';
+export function checkDrawing(task, shapes) {
+  const goal = task.goal.flatMap(sections);
+  const drawn = shapes.flatMap(sections);
+  const covered = (shape,parts) => sections(shape).every(s=>parts.some(t=>matches(s,t)));
+  const missing = task.goal.filter(g => !covered(g,drawn));
+  const extras = shapes.filter(s => !covered(s,goal));
+  return {correct:!missing.length && !extras.length, missing, extras};
+}
+
+export function geometryRound(level=1, seed=0) {
+  const flip = seed%2 === 1;
+  const x = 3 + (seed+level)%3;
+  const y = 2 + (seed + Math.floor(seed/3))%3;
+  const span = 1 + Math.floor(seed/2)%2;
+  const height = seed%2 ? 2 : 1;
+  const width = 2 + Math.floor(seed/2)%2;
+  const top = [x,height], left = [x-width,4], right = [x+width,4];
+  const roof = path(left,top,right,left);
+  if (level >= 1) roof.push(line(top,[x,4]));
+  if (level >= 2) roof.push(...path(left,[x,5],right));
+  if (level >= 3) roof.push(line([x,5],[x,4]));
+  if (level >= 4) roof.push(circle([x,3],1));
+  const center = [x,y];
+  const rings = [circle(center,span)];
+  if (level >= 1) rings.push(circle(center,3-span));
+  if (level >= 2) rings.push(line([x-2,y],[x+2,y]));
+  if (level >= 3) rings.push(line([x,y-2],[x,y+2]));
+  if (level >= 4) rings.push(circle([x-1,y],1),circle([x+1,y],1));
+  const wing = seed%2 && level < 2 ? 2 : 1;
+  const half = path([4,1],[wing,y],[4,5]);
+  if (level >= 1) half.push(line([wing,y],[4,y]));
+  if (level >= 2) half.push(...path([1,y],[2,1],[4,1]));
+  if (level >= 3) half.push(line([1,y],[2,5]),line([2,5],[4,5]));
+  if (level >= 4) half.push(circle([2,3],1));
+  const mirror = ([a,b]) => [8-a,b];
+  const wave = x0 => {
+    const base = flip ? 1 : 5;
+    const unit = path([x0,base],[x0+1,flip ? 1+span : 5-span],[x0+2,base]);
+    if (level >= 1) unit.push(line([x0,base],[x0+2,base]));
+    if (level >= 2) unit.push(circle([x0+1,flip ? 4 : 2],1));
+    if (level >= 4) unit.push(line([x0+1,3],[x0+1,flip ? 5 : 1]));
+    return unit;
+  };
+  const r = level >= 2 ? 2 : span;
+  const motif = [circle([x,3],r),line([x-r,3],[x+r,3])];
+  if (level >= 1) motif.push(line([x,3-r],[x,3+r]));
+  if (level >= 2) motif.push(...path([x-r,3],[x,1],[x+r,3]));
+  if (level >= 3) motif.push(...path([x+r,3],[x,5],[x-r,3]));
+  if (level >= 4) motif.push(circle([x,3],1));
+  if (level >= 2 && flip) motif.push(line([x-2,3],[x+2,1]));
+  return [
+    {title:'Gipfel kopieren', prompt:'Übertrage die Vorlage genau ins leere Feld.', goal:roof},
+    {title:'Mit dem Zirkel', prompt:'Zähle vom Mittelpunkt bis zum Rand. Der erste Kreis hat einen Radius von ' + span + ' Kästchen.', goal:rings},
+    {title:'Spiegelbild', prompt:'Spiegle die blaue Figur an der gestrichelten Linie nach rechts.', fixed:half, axis:true,
+      goal:half.map(s => s.kind==='line' ? line(mirror(s.a),mirror(s.b)) : circle(mirror(s.a),s.r))},
+    {title:'Muster fortsetzen', prompt:'Wiederhole das blaue Muster bis zum rechten Rand.', fixed:[...wave(0),...wave(2)],
+      goal:[...wave(4),...wave(6)]},
+    {title:'Das Seilrad', prompt:'Kombiniere Zirkel und Lineal. Zeichne jeden Strich von Endpunkt zu Endpunkt.', goal:motif}
+  ].map((t,i)=>({...t,fixed:t.fixed ?? [],type:'geometry',station:'geometry',text:[level,seed,i].join('-')}));
+}
+
+const coords = ([x,y]) => [20+x*40,20+y*40];
+function draw(shape, color) {
+  const [x,y] = coords(shape.a);
+  const style = `stroke="${color}" stroke-width="4.5" stroke-linecap="round" fill="none"`;
+  if (shape.kind === 'circle') {
+    return `<circle cx="${x}" cy="${y}" r="${shape.r*40}" ${style}/><circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`;
+  }
+  const [u,v] = coords(shape.b);
+  return `<path d="M${x} ${y}L${u} ${v}" ${style}/><g fill="${color}"><circle cx="${x}" cy="${y}" r="5"/><circle cx="${u}" cy="${v}" r="5"/></g>`;
+}
+
+const nodes = Array.from({length:63},(_,i)=>[i%9,Math.floor(i/9)]);
+const grid = nodes.map(p=>{
+  const [x,y] = coords(p);
+  return `<circle cx="${x}" cy="${y}" r="2.5" fill="#9aabc0"/>`;
+}).join('');
+export function diagram(task, shapes, extras=[]) {
+  return `<svg class="grid-art" viewBox="0 0 360 280" aria-hidden="true">
+    ${grid}${task.axis ? '<path d="M180 6V274" stroke="#657490" stroke-dasharray="6 6" stroke-width="2"/>' : ''}
+    ${task.fixed.map(s=>draw(s,'#506de6')).join('')}
+    ${shapes.map(s=>draw(s,extras.includes(s) ? '#df5434' : '#00806e')).join('')}</svg>`;
+}
+
+export function drawingBoard(task) {
+  const buttons = nodes.map(([x,y],i)=>`<button type="button" data-node="${i}"
+    aria-label="Spalte ${x+1}, Zeile ${y+1}" tabindex="${i ? -1 : 0}"></button>`).join('');
+  return `<div class="atelier">
+    <h2 id="prompt" tabindex="-1">${task.title}</h2><p>${task.prompt}</p>
+    <div class="drawing-area">
+      ${task.fixed.length ? '' : `<div class="example"><strong>Vorlage</strong>${diagram(task,task.goal)}</div>`}
+      <div class="workspace"><div class="instruments">
+        <button type="button" data-tool="line" aria-pressed="true">╱ Lineal</button>
+        <button type="button" data-tool="circle" aria-pressed="false">◯ Zirkel</button>
+        <button type="button" id="undo-line">↶ Zurück</button></div>
+        <div class="geo-board"><div id="strokes"></div><div class="geo-nodes">${buttons}</div></div>
+        <p id="geo-note" role="status"></p>
+      </div>
+    </div></div>`;
+}
+
+export function setupBoard(root, task) {
+  const shapes = [];
+  let start = null, tool = task.goal[0].kind;
+  const note = root.querySelector('#geo-note');
+  const buttons = [...root.querySelectorAll('[data-node]')];
+  const undo = root.querySelector('#undo-line');
+  function update(message='', extras=[]) {
+    root.querySelector('#strokes').innerHTML = diagram(task,shapes,extras);
+    buttons.forEach((b,i)=>b.classList.toggle('origin',nodes[i]===start));
+    root.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.tool===tool)));
+    undo.disabled = !start && !shapes.length;
+    root.querySelector('#check').disabled = !!start || !shapes.length;
+    note.textContent = message || (tool === 'line' ? (start ? 'Tippe auf den Endpunkt.' : 'Tippe auf Anfang und Ende einer Linie.') :
+      (start ? 'Tippe auf einen Punkt am Kreisrand.' : 'Tippe auf die Mitte und dann auf den Kreisrand.'));
+  }
+  function select(point) {
+    if (!start || same(start,point)) {
+      start = start ? null : point;
+      return update();
+    }
+    const [x,y] = start;
+    const radius = Math.hypot(point[0]-x, point[1]-y);
+    if (tool === 'circle' && radius > Math.min(x,8-x,y,6-y)) return update('Dieser Kreis geht über den Rand. Wähle einen näheren Punkt.');
+    const shape = tool === 'circle' ? circle(start,radius) : line(start,point);
+    start = null;
+    if ([...shapes,...task.fixed].some(s=>matches(s,shape))) return update('Schon eingezeichnet.');
+    shapes.push(shape);
+    update();
+  }
+  buttons.forEach((b,i)=>{
+    b.onclick = ()=>select(nodes[i]);
+    b.onfocus = ()=>buttons.forEach(k=>k.tabIndex = k===b ? 0 : -1);
+    b.onkeydown = e=>{
+      const delta = {ArrowRight:1,ArrowLeft:-1,ArrowUp:-9,ArrowDown:9}[e.key];
+      if (delta) {
+        e.preventDefault();
+        buttons[i+delta]?.focus();
+      }
+    };
+  });
+  undo.onclick = ()=>{ if (start) start=null; else shapes.pop(); update(); };
+  root.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool; start=null; update();});
+  update();
+  return () => {
+    const {correct,extras,missing} = checkDrawing(task,shapes);
+    if (correct) return '';
+    if (extras.length) {
+      update('Orange Teile passen noch nicht. Mit «Zurück» kannst du sie ändern.',extras);
+      return 'Prüfe die orange markierten Teile.';
+    }
+    return missing.length === 1 ? 'Es fehlt noch ein Teil.' : 'Es fehlen noch ' + missing.length + ' Teile.';
+  };
 }

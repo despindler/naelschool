@@ -59,12 +59,13 @@ header('Cache-Control: no-store');
     <form method="dialog">
       <button class="icon-button close" aria-label="Schliessen">×</button>
       <h2 id="help-title">So fährst du mit</h2>
-      <p>Wähle eine Station oder teste dich in der Mix-Runde mit allen sieben Rechenthemen. Es gibt kein Zeitlimit. Lege Papier und Bleistift bereit.</p>
+      <p>Wähle eine Station oder teste dich in der Mix-Runde mit allen sieben Rechenthemen. Es gibt kein Zeitlimit.</p>
+      <p><strong>Endlos</strong> · Aktiviere den Schalter für neue Aufgaben ohne Pause. Ab 80 % gleich richtigen Antworten in einer Runde steigst du automatisch auf. Auf der höchsten Stufe übst du weiter. Du kannst den Schalter jederzeit ausschalten.</p>
       <p>Du kannst den Dezimalpunkt oder ein Komma eingeben. Ein Tipp ist immer erlaubt. Wenn du feststeckst, kannst du nach einem Versuch den Rechenweg anschauen.</p>
       <p>Für jede gleich richtig gelöste Aufgabe gibt es einen Stern. Auch nach einem Fehler fährt die Gondel weiter, sobald du die Aufgabe löst. Am Ende kannst du knifflige Aufgaben wiederholen.</p>
-      <p>Im Zeichenatelier brauchst du weisses Papier, Lineal, Geodreieck und Zirkel. Du prüfst deine Zeichnungen selbst und sammelst Häkchen.</p>
-      <p id="save-info">Deine beste Sternzahl pro Station und in der Mix-Runde, deine Häkchen und die Rundennummern werden für jede Stufe gespeichert.</p>
-      <p><strong>Angeln</strong> · Jede Rechenaufgabe bringt einmal am Tag je nach Stufe 5, 6 oder 7 Münzen, nach einer Korrektur 3, 4 oder 5. Für eine kontrollierte Zeichnung gibt es 2. Wenn du dir die Lösung zeigen lässt, gibt es keine Münzen. Tippe auf die Münze, um den Angelladen zu öffnen.</p>
+      <p>Im Zeichenatelier zeichnest du direkt im Punkteraster. Tippe mit dem Lineal auf Anfang und Ende, mit dem Zirkel auf Mitte und Rand. Prüfe dein Bild und verbessere orange markierte Teile.</p>
+      <p id="save-info">Deine beste Sternzahl pro Station und in der Mix-Runde und die Rundennummern werden für jede Stufe gespeichert.</p>
+      <p><strong>Angeln</strong> · Jede neue Rechnung und Zeichnung bringt je nach Stufe 5 bis 9 Münzen, nach einer Korrektur 3 bis 7. Eine aufgedeckte Lösung bringt keine Münzen. Du kannst beliebig viele Runden spielen.</p>
       <button class="primary">Verstanden</button>
     </form>
     <button class="link-button" id="clear">Fortschritt dieser Stufe löschen</button>

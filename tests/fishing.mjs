@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { restore, earn, equip, spots, gear, slots, fish, starter, items, logFish } from '../site/assets/fishing/tackle.js';
+import { restore, earn, equip, spots, gear, slots, fish, starter, items, logFish, voyages, missingItem } from '../site/assets/fishing/tackle.js';
 import { cast, tick, hook } from '../site/assets/fishing/game.js';
 
 const state = restore();
@@ -37,8 +37,22 @@ for (const slot of slots) {
 
 assert.equal(cast(spots[1],starter,1),null);
 const tackle = {...starter,rod:'summit'};
+const access = voyages.map(v=>v.id);
+for (const spot of spots.filter(s=>s.zone!=='fluss')) {
+  assert.equal(cast(spot,tackle,1),null);
+  const shopper = restore({coins:20000});
+  for (const id of spot.requires) {
+    assert.equal(missingItem(spot,tackle,shopper.owned).id,id);
+    const price = items[id].price;
+    const coins = shopper.coins;
+    assert.ok(equip(shopper,id,true) && equip(shopper,id,true));
+    assert.equal(shopper.coins,coins-price);
+    assert.deepEqual(restore(shopper),shopper);
+  }
+  assert.ok(cast(spot,tackle,123,shopper.owned));
+}
 function fight(place, equipped = tackle, seed = 11) {
-  const g = cast(place,equipped,seed);
+  const g = cast(place,equipped,seed,access);
   hook(g);
   assert.equal(g.phase,'cast');
   for (let i=0;i<360 && g.phase !== 'bite';i++) tick(g,1/60,false);
@@ -68,9 +82,9 @@ for (const spot of spots) {
     logFish(state,g);
   }
   assert.equal(species.size,2);
-  assert.ok(gear.some(g=>g.slot==='rod' && g.value===spot.distance));
+  if (spot.zone==='fluss') assert.ok(gear.some(g=>g.slot==='rod' && g.value===spot.distance));
 }
-assert.equal(Object.keys(state.catches).length,8);
+assert.equal(Object.keys(state.catches).length,20);
 assert.deepEqual(restore(state),state);
 assert.equal(state.coins,5);
 
@@ -79,7 +93,7 @@ for (const species of fish) {
   const spot = spots.find(s=>s.species.includes(species.id));
   let preferred = 0;
   for(let i=0;i<100;i++){
-    const g = cast(spot,{...tackle,bait:species.bait},20101*i);
+    const g = cast(spot,{...tackle,bait:species.bait},20101*i,access);
     preferred += Number(g.id === species.id);
   }
   assert.ok(preferred>70 && preferred<100);
@@ -96,11 +110,12 @@ assert.deepEqual([missed.phase,escaped.phase,lost.phase],['missed','escaped','lo
 const log = restore();
 for (const cm of [20,25,18]) logFish(log,{id:0,cm});
 assert.deepEqual(log.catches[0],{best:25,count:3});
-console.log('Wallet, purchases, catch book, tackle effects and 480 simulated fishing fights OK');
+console.log('Wallet, purchases, catch book, tackle effects and 1200 simulated fishing fights OK');
 
-const [shop, lengths] = JSON.parse(execFileSync('php', ['-r',
-  'require "site/state.php"; echo json_encode([SHOP,FISH_LENGTHS]);'],
+const [shop, lengths, trips] = JSON.parse(execFileSync('php', ['-r',
+  'require "site/state.php"; echo json_encode([SHOP,FISH_LENGTHS,EXPEDITIONS]);'],
   { cwd:fileURLToPath(new URL('..', import.meta.url)) }));
 assert.deepEqual(shop,Object.fromEntries(slots.map(slot=>[slot,
   Object.fromEntries(gear.filter(g=>g.slot===slot).map(g=>[g.id,g.price]))])));
 assert.deepEqual(lengths,fish.map(f=>[f.min,f.max]));
+assert.deepEqual(trips,['sea','ice','nova'].map(zone=>Object.fromEntries(voyages.filter(v=>v.zone===zone).map(v=>[v.id,v.price]))));

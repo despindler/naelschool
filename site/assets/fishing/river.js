@@ -1,6 +1,6 @@
 import { $, icon } from '../common.js';
 import { wallet, change } from '../wallet.js';
-import { items, spots, fish, gear, logFish } from './tackle.js';
+import { items, spots, fish, missingItem, logFish, areas } from './tackle.js';
 import { cast, tick, hook } from './game.js';
 import { fishArt } from './art.js';
 
@@ -12,13 +12,15 @@ let game, frame, last, held = false, pulse = 0, reelingPress = false;
 const live = () => ['cast','wait','bite','fight'].includes(game?.phase);
 const reach = () => items[wallet().equipped.rod].value;
 const place = () => spots[selected];
-const locked = () => place().distance > reach();
+const missing = spot => missingItem(spot,wallet().equipped,wallet().owned);
+const locked = () => missing(place());
+export const currentSpot = () => selected;
 
 function drawMarkers() {
-  $('#markers').innerHTML = spots.map((spot,index) =>
-    `<button style="left:${spot.x/10}%;top:${spot.y/5.4}%" data-spot="${index}"
-    aria-pressed="${selected === index}" aria-label="${spot.name}, ${spot.distance} Meter${spot.distance > reach() ? ', längere Rute nötig' : ''}">
-    ${spot.distance > reach() ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>' : ''}${spot.distance} m</button>`
+  $('#markers').innerHTML = spots.filter(s=>s.zone === place().zone).map(spot =>
+    `<button style="left:${spot.x/10}%;top:${spot.y/5.4}%" data-spot="${spot.index}"
+    aria-pressed="${selected === spot.index}" aria-label="${spot.name}, ${spot.distance} Meter${missing(spot) ? ', ' + missing(spot).name + ' nötig' : ''}">
+    ${missing(spot) ? '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>' : ''}${spot.distance} m</button>`
   ).join('');
 }
 
@@ -71,14 +73,15 @@ function panel() {
       button = 'Noch einmal';
       break;
     default:
-      title = locked() ? 'Zu weit für deine Rute' : 'Bereit zum Angeln?';
+      title = locked() ? (spot.zone==='fluss' ? 'Zu weit für deine Rute' : 'Noch gesperrt') : 'Bereit zum Angeln?';
       if (locked()) {
-        const rod = gear.find(g => g.slot === 'rod' && g.value === spot.distance);
-        hint = `Deine Rute reicht ${reach()} m weit. Mit «${rod.name}» erreichst du diesen Platz.`;
-        button = 'Ruten ansehen';
+        const item = locked();
+        hint = spot.zone==='fluss' ? `Deine Rute reicht ${reach()} m weit. Mit «${item.name}» erreichst du diesen Platz.` :
+          `Dir fehlt noch «${item.name}». Im Angelladen siehst du, was du für diesen Platz brauchst.`;
+        button = spot.zone==='fluss' ? 'Ruten ansehen' : 'Zur Reiseausrüstung';
       } else {
-        hint = 'Wähle einen Platz im Wasser. Wirf aus und warte auf einen Biss.';
-        button = 'Auswerfen';
+        hint = spot.zone==='fluss' ? 'Wähle einen Platz im Wasser. Wirf aus und warte auf einen Biss.' : areas[spot.zone].intro;
+        button = spot.zone==='ice' ? 'Ins Eisloch lassen' : 'Auswerfen';
       }
       detail = `<div class="local-fish">${spot.species.map(i =>
         `<div>${fishArt(fish[i])}<span>${fish[i].name}</span></div>`).join('')}</div>`;
@@ -114,8 +117,13 @@ function paint(time) {
     y += 12*Math.sin(t*17);
     x += 6*Math.sin(t*15);
   } else if (fighting) {
-    x += (300-spot.x)*pull;
-    y += (395-spot.y)*pull + 20*Math.sin(t*5);
+    if (spot.zone === 'ice') {
+      x += Math.sin(t*6)*30*(1-pull);
+      y += Math.cos(t*6)*9;
+    } else {
+      x += (300-spot.x)*pull;
+      y += (395-spot.y)*pull + 20*Math.sin(t*5);
+    }
     $('#shadow-fish').setAttribute('transform', `translate(${x+20} ${y+16}) rotate(${Math.cos(t*6)*19})`);
     $('#progress-fish').style.width = game.progress + '%';
     $('#percent').textContent = Math.floor(game.progress) + ' %';
@@ -175,7 +183,12 @@ export function stop() {
 
 export function showRiver() {
   if (live()) return;
-  $('#pole').setAttribute('stroke', items[wallet().equipped.rod].color);
+  const area = areas[place().zone];
+  scene.dataset.area = place().zone;
+  scene.style.backgroundImage = 'url("assets/fishing/' + area.image + '.svg")';
+  scene.setAttribute('aria-label','Angelplätze · ' + area.name);
+  $('.hut').href = place().zone === 'fluss' ? '#shop' : '#shop-'+place().zone;
+  $('#pole').setAttribute('stroke', place().zone === 'nova' ? '#59ffed' : items[wallet().equipped.rod].color);
   $('#reel').setAttribute('fill', items[wallet().equipped.reel].color);
   panel();
   paint(0);
@@ -198,11 +211,11 @@ function activate() {
     paint(performance.now());
   } else if (!live()) {
     if (locked()) {
-      location.hash = 'shop-rod';
+      location.hash = place().zone === 'fluss' ? 'shop-rod' : 'shop-'+place().zone;
       return;
     }
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    game = cast(place(),wallet().equipped,seed);
+    game = cast(place(),wallet().equipped,seed,wallet().owned);
     panel();
     last = performance.now();
     frame = requestAnimationFrame(loop);

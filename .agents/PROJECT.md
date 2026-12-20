@@ -45,3 +45,11 @@ Replaced the PHP settings template with site/.env.example. Added Apache restrict
 **Verification.** Imported schema and seed into isolated MySQL, repeated the upgrade, tested parent creation, PIN changes, legacy import, separate learners, two sessions, concurrent repeat rewards, shop and catch state. Checked the lesson UI in Chrome at phone and desktop widths. Automated checks cover the exercise pool, recommendations, vocabulary, game rules and account flow.
 
 **Limits.** The current answer, canvas and live cast are transient. Practice is self-assessed in the client. Credentials, deployment and production data remain untouched.
+
+## 2026-12-20 · Continuous practice, geometry and fishing expeditions
+
+**Goal.** Let the learner practise without a daily reward ceiling and save for new fishing areas. Replace paper geometry with in-app construction and grading.
+
+**Implementation.** Added Profi and Meister, seeded arithmetic beyond the introductory sets, more French choices and an optional Endlos mode per subject. Each fresh question has a reward identifier. The dot grid grades lines and circles, including segmented or reversed lines. Nine permanent purchases open six spots in the ocean, on polar ice and on Neris. The catch book contains 20 species. Existing account tables and environment settings work unchanged.
+
+**Verification.** Checked generated answers and construction rules, 1,200 simulated fishing fights, prices and PHP parity. Tested local Chrome with two sessions against isolated MySQL. Verified automatic progression, further rounds at Meister, same-day repeat rewards, geometry feedback, travel purchases, a live simulated catch and cross-device updates. No production changes or paid API calls.

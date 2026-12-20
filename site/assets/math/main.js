@@ -1,12 +1,12 @@
-import { level, signedIn, initial, send } from '../profile.js';
+import { level, signedIn, initial, send, promotion, endless, progressLevel } from '../profile.js';
 import { $, icon, announce } from '../common.js';
 import { stations, train, size, round, normalise, pairFits } from './tasks.js';
-import { geometryRound, pattern } from './geometry.js';
-import { reward } from '../wallet.js';
+import { geometryRound, diagram, drawingBoard, setupBoard } from './geometry.js';
+import { reward, attemptId } from '../wallet.js';
 
 const names = Object.fromEntries(stations.map(([id, name]) => [id, name]));
 names.mix = 'Mix-Runde';
-const key = 'lernhaus.math.bergbahn.v1' + (level === 1 ? '' : '.' + level);
+const key = () => 'lernhaus.math.bergbahn.v1' + (level === 1 ? '' : '.' + level);
 const activity = $('#activity');
 const stationIds = [...train, 'geometry', 'mix'];
 const record = {};
@@ -16,26 +16,26 @@ function save(action = 'score') {
   if (signedIn || action === 'clearMath') send({action, station:id, best:record[id]?.best});
   if (signedIn) return;
   try {
-    localStorage.setItem(key, JSON.stringify(record));
+    localStorage.setItem(key(), JSON.stringify(record));
   } catch {
     $('#save-info').textContent = 'Speichern ist hier nicht möglich. Dein Fortschritt bleibt bis zum Neuladen erhalten.';
   }
 }
 
 function load(data = initial.math) {
-  if (!signedIn) try { data = JSON.parse(localStorage.getItem(key)); } catch { /* Use memory only. */ }
+  if (!signedIn) try { data = JSON.parse(localStorage.getItem(key())); } catch { /* Use memory only. */ }
   for (const station of stationIds) {
     const {best, seed} = data?.[signedIn ? station + level : station] ?? {};
     record[station] = {
       best: Number.isInteger(best) && best >= 0 && best <= size(station) ? best : 0,
-      seed: Number.isSafeInteger(seed) && seed >= 0 ? seed % 960 : 0
+      seed: Number.isSafeInteger(seed) && seed >= 0 ? seed : 0
     };
   }
 }
 
-function marks(count, total, paper = false) {
-  return `<span class="marks" aria-label="${count} von ${total} ${paper ? 'Häkchen' : 'Sternen'}">` +
-    Array.from({length:total}, (_, i) => `<span class="${i < count ? 'earned' : 'empty'}">${icon(paper ? 'check' : 'star')}</span>`).join('') + '</span>';
+function marks(count, total) {
+  return `<span class="marks" aria-label="${count} von ${total} Sternen">` +
+    Array.from({length:total}, (_, i) => `<span class="${i < count ? 'earned' : 'empty'}">${icon('star')}</span>`).join('') + '</span>';
 }
 
 function badge(station) {
@@ -47,9 +47,9 @@ function map() {
     `<a class="station" href="#${station}">
       <span class="station-top">${badge(station)}${icon('arrow')}</span>
       <strong>${name}</strong><span class="caption">${label}</span>
-      ${marks(record[station].best, size(station), station === 'geometry')}
+      ${marks(record[station].best, size(station))}
     </a>`).join('');
-  const scores = [...train, 'mix'].reduce((n, s) => n + record[s].best, 0);
+  const scores = stationIds.reduce((n, s) => n + record[s].best, 0);
   $('#best').innerHTML = `${icon('star')} ${scores} ${scores === 1 ? 'Stern' : 'Sterne'}`;
 }
 
@@ -63,14 +63,12 @@ function moveCab(step) {
 }
 
 function start(repeat = null) {
-  const paper = id === 'geometry';
   index = 0;
   missed = [];
   retry = !!repeat;
-  tasks = repeat ?? (paper ? geometryRound(level) : round(id, record[id].seed, level));
-  if (paper && record.geometry.best < tasks.length) index = record.geometry.best;
-  if (!retry && !paper) {
-    record[id].seed = (record[id].seed + 1) % 960;
+  tasks = repeat ?? (id === 'geometry' ? geometryRound(level,record[id].seed) : round(id, record[id].seed, level));
+  if (!retry) {
+    record[id].seed++;
     save('start');
   }
   $('#heading').textContent = names[id];
@@ -124,38 +122,27 @@ function controls(task) {
   return (task.part ? numberBox(task.part.label + ' =', 'partial') : '') + numberBox('Resultat', 'result');
 }
 
-function paperTask(task) {
-  return `<div class="paper">
-    <p class="kicker">${task.tools}</p>
-    <h2 tabindex="-1" id="prompt">${task.title}</h2>
-    <p>${task.prompt}</p>
-    <div id="pattern">${pattern(task,false)}</div>
-    <p class="caption">Zeichne auf Papier. Die Masse gelten beim Drucken mit 100 %.</p>
-    <div class="actions"><button id="print" class="secondary">${icon('print')}Drucken</button>
-    <button id="compare" class="primary">Kontrolle anzeigen${icon('eye')}</button></div>
-    ${index > 0 ? '<button class="link-button" id="restart-paper">Zur ersten Zeichnung</button>' : ''}
-  </div>`;
-}
-
 function nextTask() {
-  question = {failed:false, solved:false, pair:[], selection:null};
+  question = {ticket:attemptId(), failed:false, solved:false, pair:[], selection:null};
   const task = tasks[index];
   $('#counter').textContent = (index+1) + ' von ' + tasks.length;
-  activity.innerHTML = task.type === 'paper' ? paperTask(task) :
+  const geometry = task.type === 'geometry';
+  activity.innerHTML =
     `<form id="exercise">
       <p class="kicker">${retry ? 'Noch einmal' : id === 'mix' ? names[task.station] : 'Aufgabe ' + (index+1)}</p>
-      <h2 tabindex="-1" id="prompt">${task.prompt}</h2>
+      ${geometry ? drawingBoard(task) : `<h2 tabindex="-1" id="prompt">${task.prompt}</h2>
       <div class="notebook">
         ${task.type === 'group' ? '' : formula(task)}
         <div id="answers">${controls(task)}</div>
-      </div>
-      <p id="hint" class="notice" hidden>${task.hint}</p>
+      </div>`}
+      <p id="hint" class="notice" hidden>${task.hint ?? 'Zähle die Abstände zwischen den Punkten. Jeder Strich verbindet zwei Endpunkte. Für einen Kreis brauchst du die Mitte und einen Randpunkt.'}</p>
       <div id="feedback" role="status"></div>
       <div class="actions">
         <button id="tip" type="button" class="secondary" aria-expanded="false" aria-controls="hint">${icon('spark')}Tipp</button>
         <button id="check" class="primary" type="submit" ${['estimate','point','group'].includes(task.type) ? 'disabled' : ''}>${icon('check')}Überprüfen</button>
       </div>
     </form>`;
+  if (geometry) question.grade = setupBoard(activity, task);
   $('#prompt').focus({preventScroll:true});
   if (matchMedia('(pointer:fine)').matches) activity.querySelector('input')?.focus({preventScroll:true});
   if (window.scrollY > 0) window.scrollTo(0,0);
@@ -202,6 +189,10 @@ function combine(task) {
 
 function check(task) {
   if (question.solved) return;
+  if (task.type === 'geometry') {
+    const message = question.grade();
+    return message ? error(message) : complete(task);
+  }
   if (task.type === 'group' && !question.combined) return combine(task);
   let answer = question.selection;
   if (task.type === 'point') {
@@ -246,54 +237,49 @@ function work(task) {
 }
 
 function nextButton() {
-  return `<button class="primary" id="next">${index+1 === tasks.length ? 'Zum Gipfel' : 'Nächste Aufgabe'}${icon('arrow')}</button>`;
+  return `<button class="primary" id="next">${index+1 === tasks.length && (!endless() || retry) ? 'Zum Gipfel' : 'Nächste Aufgabe'}${icon('arrow')}</button>`;
 }
 
 function complete(task, shown = false) {
   if (question.solved) return;
   question.solved = true;
-  reward('math:' + task.station + ':' + task.text, shown ? 'shown' : question.failed || retry ? 'corrected' : 'first');
+  reward('math:' + task.station + ':' + task.text, shown ? 'shown' : question.failed || retry ? 'corrected' : 'first', question.ticket);
   if (question.failed) missed.push(task);
   moveCab(index+1);
   const title = shown ? 'So geht es' : question.failed ? 'Jetzt stimmt’s!' : 'Genau richtig!';
-  const line = task.text + (task.type === 'estimate' ? ' ≈ ' : ' = ') + task.answer;
+  const geometry = task.type === 'geometry';
+  const line = geometry ? task.title : task.text + (task.type === 'estimate' ? ' ≈ ' : ' = ') + task.answer;
   activity.innerHTML = `<div class="solved">
     <div class="reward">${icon(question.failed ? 'check' : 'star')}</div>
     <h2>${title}</h2>
     <div class="formula">${line}</div>
-    <div class="method">${work(task).filter(s => s !== line).map(s => '<p>'+s+'</p>').join('')}</div>
+    <div class="method">${geometry ? diagram(task,task.goal) : work(task).filter(s => s !== line).map(s => '<p>'+s+'</p>').join('')}</div>
     ${nextButton()}</div>`;
   $('#next').focus({preventScroll:true});
   announce(title + ' ' + line);
 }
 
-function compare(task) {
-  $('#pattern').innerHTML = pattern(task,true);
-  $('.paper .actions').innerHTML = `<fieldset><legend>Vergleiche und hake ab</legend>
-    ${task.checks.map(c => `<label><input type="checkbox">${c}</label>`).join('')}</fieldset>
-    ${nextButton()}`;
-  $('#next').disabled = true;
-  const checks = [...document.querySelectorAll('.paper input')];
-  for (const box of checks) box.onchange = () => {
-    $('#next').disabled = !checks.every(c => c.checked);
-    moveCab(index + Number(!$('#next').disabled));
-  };
-  checks[0].focus();
-}
-
 function finish() {
-  const paper = id === 'geometry';
   const score = tasks.length - missed.length;
   if (!retry) {
     record[id].best = Math.max(record[id].best, score);
     save();
+    if (endless()) {
+      const previous = level;
+      progressLevel(score,tasks.length);
+      if (previous !== level) load();
+      start();
+      announce(score+' von '+tasks.length+' gleich richtig. Weiter auf Stufe '+(level+1)+'.');
+      return;
+    }
   }
-  const summary = paper ? 'Du hast alle Zeichnungen verglichen.' : score + ' von ' + tasks.length + ' gleich richtig!';
+  const summary = score + ' von ' + tasks.length + ' gleich richtig!';
   activity.innerHTML = `<div class="finish summit">
-    ${marks(score, tasks.length,paper)}
+    ${marks(score, tasks.length)}
     <h2 id="finish" tabindex="-1">Gipfel erreicht!</h2><p>${summary}</p>
+    ${retry ? '' : promotion(score,tasks.length)}
     ${missed.length ? `<button class="primary" id="retry">Knifflige Aufgaben üben ${icon('repeat')}</button>` : ''}
-    <button class="${missed.length ? 'secondary' : 'primary'}" id="new">Noch eine Runde ${icon('arrow')}</button>
+    <button class="${missed.length ? 'secondary' : 'primary'}" id="new">Neue Aufgaben ${icon('arrow')}</button>
     <a class="link-button" href="#stationen">Alle Stationen</a></div>`;
   $('#finish').focus({preventScroll:true});
   announce(summary);
@@ -314,20 +300,8 @@ activity.addEventListener('click', event => {
       btn.setAttribute('aria-expanded', String(!$('#hint').hidden));
       break;
     case 'reveal': complete(tasks[index], true); break;
-    case 'print': window.print(); break;
-    case 'compare': compare(tasks[index]); break;
-    case 'restart-paper':
-      index = 0;
-      moveCab(index);
-      nextTask();
-      break;
     case 'next':
-      if (id === 'geometry') reward('math:paper:' + ([5,0,10][level] + index), 'drawing');
       index++;
-      if (id === 'geometry' && index < tasks.length) {
-        record.geometry.best = Math.max(record.geometry.best, index);
-        save();
-      }
       if (index === tasks.length) finish();
       else nextTask();
       break;
@@ -341,7 +315,7 @@ $('.help').onclick = () => $('#help').showModal();
 $('#mix').insertAdjacentHTML('afterbegin', icon('play'));
 $('#back').insertAdjacentHTML('afterbegin', icon('arrow'));
 $('#clear').onclick = () => {
-  if (!confirm('Willst du deine Mathe-Sterne, Häkchen und Rundennummern dieser Stufe löschen?')) return;
+  if (!confirm('Willst du deine Mathe-Sterne und Rundennummern dieser Stufe löschen?')) return;
   for (const station of stationIds) record[station] = {best:0,seed:0};
   save('clearMath');
   map();

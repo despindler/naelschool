@@ -77,14 +77,19 @@ export function notify(message) {
   timeout = setTimeout(() => { toast.hidden = true; }, 2600);
 }
 
-export async function reward(task, result) {
-  const event = {action:'attempt', task, result};
+// A fresh question may pay again. Resending the same completion must not.
+export function attemptId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), n => n.toString(16).padStart(2,'0')).join('');
+}
+
+export async function reward(task, result, attempt) {
+  const event = {action:'attempt', task, result, attempt};
   const amount = {first:5+level, corrected:3+level, drawing:2, shown:0}[result];
   const today = new Date().toDateString();
   let added = await send(event);
-  if (!signedIn && amount) added = await change(state => earn(state,today,task,amount));
+  if (!signedIn && amount) added = await change(state => earn(state,today,attempt,amount));
   if (added === undefined || !amount) return;
-  notify(added ? '+' + added + ' Münzen' : 'Heute schon belohnt · Neue Aufgabe, neue Münzen!');
+  notify(added ? '+' + added + ' Münzen' : 'Schon gutgeschrieben');
 }
 
 window.addEventListener('storage', e => { if (!e.key || e.key === key) refresh(); });

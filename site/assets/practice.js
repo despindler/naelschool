@@ -63,7 +63,7 @@ export function advice(recent) {
 
 // Stable, repeatable choices. A contrast pair changes only the clue being practised.
 export function localRound(catalog, focus, seed, level = 1) {
-  if (level === 2 && focus === 'mix') focus = ['item','place','floor','room'][seed % 4];
+  if (level >= 2 && focus === 'mix') focus = ['item','place','floor','room'][seed % 4];
   const room = (seed * 3 + Math.floor(seed / 10)) % 10;
   const anchor = 100 + (seed * 70) % 200;
   const first = anchor + room;
@@ -105,8 +105,10 @@ const objects = ['chaise','plante','fauteuil','lampe','corbeille','tapis'];
 export function atLevel(task, level, seed) {
   if (level === 1) return task;
   const salt = seed*7919 + Number(task.id)*43;
-  const others = shuffled(objects.filter(id => id !== task.item), salt);
-  return {...task, options:shuffled([task.item, ...others.slice(0, level ? 5 : 1)], salt*13)};
+  const extras = shuffled(['lit','commode','piano','armoire','etagere','table'], salt*17);
+  const pool = [...objects, ...extras.slice(0,Math.max(0,level-2)*2)];
+  const others = shuffled(pool.filter(id => id !== task.item), salt);
+  return {...task, options:shuffled([task.item, ...others.slice(0, level*2 + 1)], salt*13)};
 }
 
 function shuffled(items, seed) {

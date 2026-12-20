@@ -89,12 +89,13 @@ try {
       <button class="icon-button close" data-icon="x" aria-label="Schliessen"></button>
       <h2 id="help-title">So übst du</h2>
       <p><strong>Hörtraining</strong> · Höre den Satz. Wähle ein Bild und tippe auf den passenden Platz im Haus. Du kannst deine Auswahl bis zum Prüfen ändern. Jede Runde hat fünf Aufgaben.</p>
-      <p><strong>Stufe</strong> · Leicht zeigt dir den Text und zwei Bilder. Bei Mittel kannst du den Text einblenden. Bei Schwer hörst du nur den Satz und wählst aus sechs Bildern. Du darfst immer mehrmals hören.</p>
+      <p><strong>Endlos</strong> · Aktiviere den Schalter für neue Aufgaben ohne Pause. Ab 80 % gleich richtigen Antworten in einer Runde steigst du automatisch auf. Auf der höchsten Stufe übst du weiter. Du kannst den Schalter jederzeit ausschalten.</p>
+      <p><strong>Stufe</strong> · Leicht zeigt dir den Text und zwei Bilder. Bei Mittel kannst du den Text einblenden. Ab Schwer hörst du nur den Satz und wählst aus sechs, acht oder zehn Bildern. Du darfst immer mehrmals hören.</p>
       <p><strong>Wortschatz</strong> · Hör dir die Wörter an. Decke die Übersetzungen ab oder teste dich im Hörquiz.</p>
       <p><strong>Zeichentest</strong> · Zeichne mit Finger, Stift oder Maus. Du kannst auch auf Papier üben und danach mit der Lösung vergleichen.</p>
       <p><strong>Merke dir die Reihenfolge</strong> · Stockwerk, Zimmer, Gegenstand, Platz. Das EG liegt direkt über dem UG.</p>
       <p><strong>Runde wählen</strong> · Nach zwei Fehlern beim gleichen Hinweis bekommst du passende Aufgaben. Deine letzten zehn Erstversuche helfen bei der Auswahl. Du kannst sie bei der Rundenauswahl löschen.</p>
-      <p><strong>Angeln</strong> · Jede Aufgabe im Hörtraining und Hörquiz bringt einmal am Tag je nach Stufe 5, 6 oder 7 Münzen, nach einer Korrektur 3, 4 oder 5. Für eine richtig platzierte Skizze gibt es 2. Tippe auf die Münze, um den Angelladen zu öffnen.</p>
+      <p><strong>Angeln</strong> · Jede Aufgabe im Hörtraining und Hörquiz bringt je nach Stufe 5 bis 9 Münzen, nach einer Korrektur 3 bis 7. Du kannst beliebig viele Runden spielen. Für eine richtig platzierte Skizze gibt es 2. Tippe auf die Münze, um den Angelladen zu öffnen.</p>
       <button class="primary" value="ok">Verstanden</button>
     </form>
   </dialog>

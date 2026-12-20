@@ -3,7 +3,7 @@ const {subject, account} = page ? JSON.parse(page.textContent) : {};
 const localKey = 'lernhaus.stufen.v1';
 export const signedIn = Boolean(account);
 export const initial = account?.data ?? {};
-const names = ['Leicht','Mittel','Schwer'];
+const names = ['Leicht','Mittel','Schwer','Profi','Meister'];
 
 function readLocal(key) {
   try { return JSON.parse(localStorage.getItem(key)); }
@@ -13,16 +13,26 @@ function readLocal(key) {
 const guest = signedIn ? {} : readLocal(localKey) ?? {};
 const preferences = signedIn ? initial : guest;
 const selected = preferences.levels?.[subject];
-export const level = [0,1,2].includes(selected) ? selected : 1;
+export let level = Number.isInteger(selected) && names[selected] ? selected : 1;
 let pending = Promise.resolve();
 let busy = 0;
 let failed = false;
-let statusTimer;
+let statusTimer, feedbackTimer, feedback = '';
+
+function modeFeedback(text) {
+  feedback = text;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => {
+    feedback = '';
+    showLevel((account?.data ?? guest).results);
+  },3500);
+  showLevel((account?.data ?? guest).results);
+}
 
 export function suggestion(history, current) {
   if (!Array.isArray(history) || history.length < 5) return '';
   const score = history.filter(Boolean).length / history.length;
-  if (score >= .8 && current < 2) return 'Probier mal «' + names[current+1] + '»!';
+  if (score >= .8 && current < names.length - 1) return 'Probier mal «' + names[current+1] + '»!';
   if (score < .5 && current > 0) return 'Tipp · Übe weiter mit «' + names[current-1] + '».';
   return score >= .8 ? 'Stark, weiter so!' : 'Bleib dran!';
 }
@@ -30,16 +40,39 @@ export function suggestion(history, current) {
 function showLevel(results) {
   const label = document.querySelector('#level-info');
   if (!label) return;
-  const drawing = ['#zeichnen','#geometry'].includes(location.hash);
+  const drawing = location.hash === '#zeichnen';
   const tip = suggestion(results?.[subject + level], level);
-  const info = subject === 'math' ? ['Kurze Rechnungen','Mit Zwischenschritten','Mehrere Schritte'][level] :
+  const info = location.hash === '#geometry' ? 'Lineal und Zirkel' : subject === 'math' ? ['Kurze Rechnungen','Mit Zwischenschritten','Mehrere Schritte','Grosse Zahlen','Rechenketten'][level] :
     location.hash === '#woerter' ? (level+2) + ' Antworten' :
-    ['2 Bilder mit Text','4 Bilder · Text auf Wunsch','6 Bilder · Nur hören'][level];
-  label.textContent = drawing ? 'Zeichnen · 2 Münzen' :
-    (tip || info) + ' · bis zu ' + (5 + level) + ' Münzen';
+    ['2 Bilder mit Text','4 Bilder · Text auf Wunsch', '6 Bilder · Nur hören','8 Bilder · Nur hören','10 Bilder · Nur hören'][level];
+  label.textContent = feedback || (drawing ? 'Zeichnen · 2 Münzen' :
+    (tip || info) + ' · bis zu ' + (5 + level) + ' Münzen');
+}
+
+export function endless() {
+  return document.querySelector('#endless')?.checked;
+}
+
+// Only voluntary continuous practice changes difficulty without a page reload.
+export function progressLevel(score,total) {
+  if (score < .8*total || level === names.length-1) return;
+  level++;
+  document.querySelectorAll('[data-level]').forEach(button =>
+    button.setAttribute('aria-pressed',String(Number(button.dataset.level)===level)));
+  send({action:'level',subject,level});
+  modeFeedback('Gut gemacht! Jetzt spielst du auf «' + names[level] + '».');
+}
+
+export function promotion(score, total) {
+  return level < names.length - 1 && score >= total * .8
+    ? `<button type="button" class="secondary" data-promote>Weiter mit ${names[level+1]} · bis zu ${6+level} Münzen</button>` : '';
 }
 
 function saveGuest(event) {
+  if (event.action === 'continuous') {
+    guest.continuous ??= {};
+    guest.continuous[subject] = event.enabled;
+  }
   if (event.action === 'level') {
     guest.levels ??= {};
     guest.levels[subject] = event.level;
@@ -50,7 +83,7 @@ function saveGuest(event) {
     guest.results[key] = [...(guest.results[key] ?? []), event.result === 'first'].slice(-10);
   }
   if (event.action === 'clearMath') delete guest.results?.['math' + level];
-  if (event.action === 'resetFrench') for (const n of [0,1,2]) delete guest.results?.['fr' + n];
+  if (event.action === 'resetFrench') for (const n of names.keys()) delete guest.results?.['fr' + n];
   showLevel(guest.results);
   try { localStorage.setItem(localKey, JSON.stringify(guest)); }
   catch { return false; }
@@ -72,6 +105,8 @@ function failure(message) {
 // Serialize writes within a tab. The server applies each event to the latest locked row.
 export function send(event) {
   if (!signedIn) return Promise.resolve(saveGuest(event));
+  // Capture the old level before a successful round triggers an automatic promotion.
+  const payload = JSON.stringify({level,...event});
   const sync = document.querySelector('#sync');
   if (event.action !== 'read') {
     clearTimeout(statusTimer);
@@ -83,7 +118,7 @@ export function send(event) {
     try {
       const response = await fetch('progress.php', {
         method:'POST', keepalive:true, headers:{'Content-Type':'application/json','X-Lernhaus-Token':account.token},
-        body:JSON.stringify({level, ...event})
+        body:payload
       });
       if (response.status === 401 || response.status === 403) {
         failure('Bitte melde dich erneut an. Änderungen werden nicht gespeichert.');
@@ -91,6 +126,7 @@ export function send(event) {
       }
       if (!response.ok) throw new Error();
       const {data, result, revision} = await response.json();
+      if (event.action === 'read' && Number(account.revision) === Number(revision)) return;
       account.revision = revision;
       account.data = data;
       showLevel(data.results);
@@ -136,16 +172,28 @@ async function offerImport() {
 }
 
 if (page) {
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-promote]')) document.querySelector('[data-level="' + (level+1) + '"]')?.click();
+  });
   for (const button of document.querySelectorAll('[data-level]')) {
     const choice = Number(button.dataset.level);
     button.disabled = false;
     button.setAttribute('aria-pressed', String(choice === level));
     button.onclick = async () => {
       if (choice === level) return;
-      if (document.querySelector('#exercise,.quiz,#drawing:not([hidden]),.choice[aria-pressed=true]') &&
+      if (document.querySelector('#exercise,.quiz .translation,#drawing:not([hidden]),.choice[aria-pressed=true]') &&
           !confirm('Mit der neuen Stufe eine neue Runde beginnen?')) return;
       if (await send({action:'level',subject,level:choice})) location.reload();
       else if (!signedIn) failure('Zum Wechseln der Stufe bitte den Browserspeicher erlauben.');
+    };
+  }
+  const toggle = document.querySelector('#endless');
+  if (toggle) {
+    toggle.disabled = false;
+    toggle.checked = preferences.continuous?.[subject] === true;
+    toggle.onchange = () => {
+      send({action:'continuous',subject,enabled:toggle.checked});
+      modeFeedback(toggle.checked ? 'Automatischer Aufstieg ab 80 % gleich richtig.' : 'Die Runde endet wieder mit einer Übersicht.');
     };
   }
   showLevel(preferences.results);
@@ -153,6 +201,7 @@ if (page) {
   if (signedIn) {
     await offerImport();
     window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+    if (subject === 'fish') window.addEventListener('hashchange', () => send({action:'read'}));
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) send({action:'read'});
     });

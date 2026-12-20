@@ -8,7 +8,14 @@ const SHOP = [
     'bait' => ['worm'=>0, 'spinner'=>10, 'shad'=>30, 'wobbler'=>50],
     'reel' => ['easy'=>0, 'swift'=>20, 'aqua'=>45, 'turbo'=>80],
 ];
-const FISH_LENGTHS = [[14,32],[16,40],[20,51],[24,58],[37,79],[30,65],[53,113],[67,149]];
+const EXPEDITIONS = [
+    ['boat'=>900, 'oceanKit'=>350, 'sonar'=>650],
+    ['snowcat'=>1900, 'drill'=>700, 'thermo'=>1250],
+    ['ship'=>4600, 'plasma'=>1500, 'portal'=>3200],
+];
+const FISH_LENGTHS = [[14,32],[16,40],[20,51],[24,58],[37,79],[30,65],[53,113],[67,149],
+    [52,155],[30,96],[89,218],[142,360],[17,38],[25,90],[61,241],[210,510],
+    [49,129],[31,83],[320,980],[109,337]];
 const STATIONS = ['sum'=>5, 'point'=>5, 'product'=>5, 'tens'=>5, 'estimate'=>5, 'group'=>5, 'tricks'=>6, 'mix'=>7, 'geometry'=>5];
 
 function valid(bool $condition): void
@@ -41,7 +48,7 @@ function newWallet(): array
 
 function equipItem(array &$wallet, string $id, bool $buy): bool
 {
-    foreach (SHOP as $slot => $prices) {
+    foreach (SHOP + EXPEDITIONS as $slot => $prices) {
         if (!isset($prices[$id])) {
             continue;
         }
@@ -52,7 +59,9 @@ function equipItem(array &$wallet, string $id, bool $buy): bool
             $wallet['coins'] -= $prices[$id];
             $wallet['owned'][] = $id;
         }
-        $wallet['equipped'][$slot] = $id;
+        if (is_string($slot)) {
+            $wallet['equipped'][$slot] = $id;
+        }
         return true;
     }
     return false;
@@ -60,10 +69,16 @@ function equipItem(array &$wallet, string $id, bool $buy): bool
 
 function caught(array &$wallet, int $id, int $cm): string
 {
-    [$min, $max] = FISH_LENGTHS[bounded($id, 7)];
+    [$min, $max] = FISH_LENGTHS[bounded($id, count(FISH_LENGTHS)-1)];
     bounded($cm, $max, $min);
-    $rods = array_keys(SHOP['rod']);
-    valid((bool)array_intersect($wallet['owned'], array_slice($rods, intdiv($id, 2))));
+    if ($id < 8) {
+        $rods = array_keys(SHOP['rod']);
+        valid((bool)array_intersect($wallet['owned'], array_slice($rods, intdiv($id, 2))));
+    } else {
+        $kit = array_keys(EXPEDITIONS[intdiv($id-8,4)]);
+        $required = array_slice($kit, 0, $id%4 < 2 ? 2 : 3);
+        valid(!array_diff($required, $wallet['owned']));
+    }
     $old = $wallet['catches'][$id] ?? ['count'=>0, 'best'=>0];
     $wallet['catches'][$id] = ['count'=>$old['count'] + 1, 'best'=>max($cm, $old['best'])];
     return !$old['count'] ? 'Neu im Fangbuch!' : ($cm > $old['best'] ? 'Neuer Rekord!' : 'Petri Heil!');
@@ -78,18 +93,27 @@ function recordAttempt(PDO $db, int $id, array &$state, array $event, int $level
 {
     $task = $event['task'] ?? '';
     valid(is_string($task) && strlen($task) <= 255 && preg_match(
-        '/^(?:math:(?:sum|product|point|tens|estimate|group|tricks):[0-9. +−:·]+|math:paper:(?:[0-9]|1[0-4])|fr:word:[\w-]+|fr:(?:sketch|listen):[^[:cntrl:]]+)$/uD', $task));
+        '/^(?:math:(?:sum|product|point|tens|estimate|group|tricks):[0-9. +−:·]+|math:geometry:[0-9-]+|math:paper:(?:[0-9]|1[0-4])|fr:word:[\w-]+|fr:(?:sketch|listen):[^[:cntrl:]]+)$/uD', $task));
     $drawing = str_starts_with($task, 'math:paper:') || str_starts_with($task, 'fr:sketch:');
     $result = $event['result'] ?? '';
     valid(in_array($result, $drawing ? ['drawing'] : ['first','corrected','shown'], true));
     $pay = match ($result) {
         'first' => 5 + $level, 'corrected' => 3 + $level, 'drawing' => 2, 'shown' => 0,
     };
+    // Old clients send a bare task. Current clients identify each presentation.
+    if (isset($event['attempt'])) {
+        valid(is_string($event['attempt']) && preg_match('/^[a-f0-9]{24}$/D', $event['attempt']) === 1);
+        $task = $event['attempt'] . '|' . $task;
+        valid(strlen($task) <= 255);
+    }
     $day = practiceDay();
-    $paid = $db->prepare('SELECT 1 FROM learner_attempts WHERE learner_id = ? AND practice_day = ? AND task = ? AND coins > 0 LIMIT 1');
+    $paid = $db->prepare('SELECT 1 FROM learner_attempts WHERE learner_id = ? AND practice_day = ? AND task = ? LIMIT 1');
     $paid->execute([$id, $day, $task]);
     $wallet = &$state['wallet'];
-    if ($paid->fetchColumn() || (($wallet['day'] ?? '') === $day && in_array($task, $wallet['paid'], true))) {
+    if ($paid->fetchColumn()) {
+        return 0;
+    }
+    if ((($wallet['day'] ?? '') === $day && in_array($task, $wallet['paid'], true))) {
         $pay = 0;
     }
     unset($paid);
@@ -122,11 +146,11 @@ function importBrowser(array $old): array
     $wallet = newWallet();
     $wallet['coins'] = bounded($data['coins'] ?? 0, 1000000);
     valid(is_array($data['owned'] ?? []));
-    foreach (SHOP as $slot => $items) {
+    foreach (SHOP + EXPEDITIONS as $slot => $items) {
         foreach ($items as $id => $price) {
             if ($price && in_array($id, $data['owned'] ?? [], true)) {
                 $wallet['owned'][] = $id;
-                if (($data['equipped'][$slot] ?? '') === $id) {
+                if (is_string($slot) && ($data['equipped'][$slot] ?? '') === $id) {
                     $wallet['equipped'][$slot] = $id;
                 }
             }
@@ -154,12 +178,17 @@ function importBrowser(array $old): array
 function applyEvent(PDO $db, array $row, array &$state, array $event): mixed
 {
     $state['wallet'] ??= newWallet();
-    $level = bounded($event['level'] ?? 1, 2);
+    $level = bounded($event['level'] ?? 1, 4);
     $action = $event['action'] ?? '';
     switch ($action) {
         case 'import':
             valid(!$row['revision'] && is_array($event['old'] ?? null));
             $state = importBrowser($event['old']);
+            break;
+        case 'continuous':
+            $subject = $event['subject'] ?? '';
+            valid(in_array($subject, ['fr','math'], true) && is_bool($event['enabled'] ?? null));
+            $state['continuous'][$subject] = $event['enabled'];
             break;
         case 'level':
             $subject = $event['subject'] ?? '';
@@ -175,7 +204,7 @@ function applyEvent(PDO $db, array $row, array &$state, array $event): mixed
             if ($action === 'score') {
                 $entry['best'] = max($entry['best'], bounded($event['best'] ?? null, STATIONS[$id]));
             } else {
-                $entry['seed'] = ($entry['seed'] + 1) % 960;
+                $entry['seed'] = $entry['seed'] + 1;
             }
             $state['math'][$key] = $entry;
             break;
@@ -192,7 +221,7 @@ function applyEvent(PDO $db, array $row, array &$state, array $event): mixed
             break;
         case 'resetFrench':
             $state['fr'] = [];
-            foreach ([0,1,2] as $n) {
+            foreach (range(0, 4) as $n) {
                 unset($state['results']['fr' . $n]);
             }
             break;
@@ -207,7 +236,7 @@ function applyEvent(PDO $db, array $row, array &$state, array $event): mixed
             valid(is_string($event['item'] ?? null));
             return equipItem($state['wallet'], $event['item'], ($event['buy'] ?? false) === true);
         case 'catch':
-            return caught($state['wallet'], bounded($event['id'] ?? null, 7), bounded($event['cm'] ?? null, 149));
+            return caught($state['wallet'], bounded($event['id'] ?? null, count(FISH_LENGTHS)-1), bounded($event['cm'] ?? null, 980));
         default:
             throw new InvalidArgumentException('INVALID_ACTION');
     }

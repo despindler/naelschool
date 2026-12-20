@@ -8,11 +8,14 @@ if (!isset($subject)) {
 <section class="wrap profile-bar" aria-label="Lernkonto und Stufe">
   <?php if ($subject !== 'fish'): ?>
     <div class="levels" role="group" aria-label="Schwierigkeit">
-      <?php foreach (['Leicht','Mittel','Schwer'] as $i => $level): ?>
+      <?php foreach (['Leicht','Mittel','Schwer','Profi','Meister'] as $i => $level): ?>
         <button disabled data-level="<?= $i ?>"><?= $level ?></button>
       <?php endforeach ?>
     </div>
-    <span id="level-info"></span>
+    <span id="level-info" role="status"></span>
+    <label class="continuous" title="Automatisch weitermachen und ab 80 % gleich richtig aufsteigen">
+      <input id="endless" type="checkbox" disabled> Endlos
+    </label>
   <?php endif ?>
   <?php if ($profile): ?>
     <form id="account" action="konto.php" method="post">

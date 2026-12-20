@@ -44,7 +44,7 @@ console.log('Adaptive contrasts, valid placements and sketch geometry OK');
 const {groups, tasks} = JSON.parse(execFileSync('php',['-r',
   'require "site/lesson.php"; echo json_encode(packagedLesson());'],
   {cwd:fileURLToPath(new URL('..', import.meta.url))}));
-for (const level of [0,1,2]) {
+for (const level of [0,1,2,3,4]) {
   const positions = new Set();
   for (const [i, task] of tasks.entries()) {
     const {options} = atLevel(task,level,i+1);

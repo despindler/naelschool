@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {train, size, variants, round, pairFits, normalise} from '../site/assets/math/tasks.js';
-import {geometryRound, pattern} from '../site/assets/math/geometry.js';
+import {geometryRound, matches, checkDrawing} from '../site/assets/math/geometry.js';
 
 for (const value of ['0,1250',' 00.125 ','.125']) assert.equal(normalise(value),'0.125');
 for (const value of ['',' ','.','1..2','3,5.2','*','3e2','-1','Infinity']) assert.equal(normalise(value),null);
@@ -66,6 +66,7 @@ for (const level of [0,1,2]) {
       for (const task of round(id,seed,level)) {
         verify(task);
         if (id === 'mix' || level === 2) assert.ok(!task.part);
+        if (id === 'mix' && seed >= size(task.station)*variants) continue;
         (id === 'mix' ? mixed : regular).add(task.station + ':' + task.text);
         distinct.add(task.text);
       }
@@ -90,11 +91,41 @@ for (const id of [...train,'mix']) {
 assert.deepEqual(round('tricks',0).map(t => Number(t.text.split(' ')[0])),[5,9,50,99,500,999]);
 assert.equal(round('tens',0)[0].answer,'74.4');
 assert.ok(round('tens',0).some(t => t.text.includes(' : ') && Number(t.answer) < 1));
-const templates = [0,1,2].flatMap(level=>geometryRound(level));
-assert.equal(new Set(templates.map(task=>task.title)).size,15);
-assert.equal(templates.filter(t=>pattern(t,true)!==pattern(t,false)).length,6);
-const drawings = geometryRound();
-assert.equal(drawings.length,size('geometry'));
-assert.equal(drawings.filter(t => pattern(t,true) !== pattern(t,false)).length,2);
-assert.ok(drawings.every(t => t.checks.length === 3));
-console.log('Maths rounds, decimal answers, strategies, estimates, pairs and geometry OK');
+for (const level of [0,1,2,3,4]) {
+  for (const id of [...train,'mix']) {
+    const long = new Set();
+    for (const seed of [...Array.from({length:220},(_,i)=>i+32),960,10000,5000001]) {
+      const tasks = round(id,seed,level);
+      for (const task of tasks) {
+        verify(task);
+        if (level>=2 || id==='mix') assert.ok(!task.part);
+        long.add(task.text);
+      }
+    }
+    assert.ok(long.size>100,id);
+  }
+  for (let seed=0; seed<18;seed++) {
+    const tasks = geometryRound(level,seed);
+    assert.equal(tasks.length,5);
+    for (const t of tasks) {
+      const reversed = t.goal.map(s=>s.kind==='line'?{...s,a:s.b,b:s.a}:s);
+      assert.ok(checkDrawing(t,reversed).correct);
+      assert.equal(checkDrawing(t,t.goal.slice(1)).correct,false);
+      assert.equal(checkDrawing(t,[...t.goal,{kind:'line',a:[0,0],b:[8,6]}]).correct,false);
+      const seen = [...t.fixed];
+      for(const s of t.goal) {
+        assert.ok(!seen.some(v=>matches(v,s)),t.text);
+        seen.push(s);
+        const [x,y]=s.a;
+        const r=s.r??0;
+        assert.ok(x>=r && x<=8-r && y>=r && y<=6-r,t.text);
+        if(s.b)assert.ok(s.b[0]>=0 && s.b[0]<=8 && s.b[1]>=0 && s.b[1]<=6);
+      }
+    }
+  }
+}
+const split = geometryRound(0,0)[0];
+const base = split.goal[2];
+const middle = [3,4];
+assert.ok(checkDrawing(split,[...split.goal.slice(0,2),{...base,b:middle},{...base,a:middle}]).correct);
+console.log('Extended maths streams, answers, estimates and interactive geometry OK');

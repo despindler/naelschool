@@ -1,15 +1,15 @@
 import { $, lesson, esc, icon, player, play, stopAudio, progress, announce } from './ui.js';
 import { furniture, renderHouse, undo, hasDrawing, checkSketch } from './house.js';
-import { level } from './profile.js';
+import { level, promotion, endless, progressLevel } from './profile.js';
 import { remember, atLevel, record, nextSeed } from './practice.js';
 import { configureRounds, recognizeSketch, closeRoundDialogs } from './rounds.js';
 import { labels, places, floors, mistakes, solution, roundSize } from './rules.js';
 import { renderWords } from './words.js';
-import { reward } from './wallet.js';
+import { reward, attemptId } from './wallet.js';
 
 const panel = $('#panel');
 const session = (start, custom = null) => ({
-  start, custom, step: 0, attempt: {}, result: '', firstTry: 0, review: new Set(), hints: level === 0,
+  start, custom, ticket:attemptId(), step: 0, attempt: {}, result: '', firstTry: 0, review: new Set(), hints: level === 0,
   complete: false, placement: '', recognized: ''
 });
 const training = session(((record.book ?? 0) * roundSize) % lesson.tasks.length);
@@ -21,7 +21,7 @@ function heading(number, label) {
 }
 
 function answerGrid() {
-  return `<div class="choices${task.options.length === 2 ? ' two' : task.options.length === 6 ? ' six' : ''}">${task.options.map(name => `<button class="choice"
+  return `<div class="choices${task.options.length === 2 ? ' two' : task.options.length === 6 ? ' six' : task.options.length > 6 ? ' many' : ''}">${task.options.map(name => `<button class="choice"
     aria-label="${labels[name]}" aria-pressed="${name === state.attempt.item}" data-item="${name}">
     ${furniture(name)}</button>`).join('')}</div>`;
 }
@@ -57,8 +57,8 @@ function taskPanel() {
   const {attempt, result, hints, step} = state;
   const solved = result === 'right' || result === 'compare';
   const clip = task.clip || 'task-' + task.id;
-  const top = heading(1, 'Hör dir den Satz an') + player(clip, drawing || solved || level === 2 ? '' : task.text, hints && !solved);
-  const next = step === roundSize - 1 ? 'Runde abschliessen' : 'Nächste Aufgabe';
+  const top = heading(1, 'Hör dir den Satz an') + player(clip, drawing || solved || level >= 2 ? '' : task.text, hints && !solved);
+  const next = step === roundSize - 1 && !endless() ? 'Runde abschliessen' : 'Nächste Aufgabe';
   if (solved) {
     const title = drawing ? 'Vergleiche dein Bild' : 'Bravo, das stimmt!';
     return `${top}<div class="solution">
@@ -114,7 +114,7 @@ function markAttempt() {
   state.result = wrong.length ? 'wrong' : 'right';
   if (wrong.length) state.review.add(state.step);
   else if (!state.review.has(state.step)) state.firstTry++;
-  if (!wrong.length) reward('fr:listen:' + task.text, state.review.has(state.step) ? 'corrected' : 'first');
+  if (!wrong.length) reward('fr:listen:' + task.text, state.review.has(state.step) ? 'corrected' : 'first', state.ticket);
   showTask(wrong.length ? '.audio-main' : '#next');
   if (!wrong.length) announce('Bravo, das stimmt!');
 }
@@ -124,7 +124,8 @@ function finish() {
   const summary = drawing ? 'Fünf Zeichnungen verglichen!' : state.firstTry + ' von ' + roundSize + ' gleich richtig!';
   panel.innerHTML = `<div class="finish">${icon('star')}<h2>Runde geschafft!</h2>
     <p>${summary}</p>
-    <button class="primary" id="adaptive">Passend weiterüben${icon('arrow')}</button>
+    ${drawing ? '' : promotion(state.firstTry,roundSize)}
+    <button class="primary" id="adaptive">Weiter mit 5 neuen Aufgaben${icon('arrow')}</button>
     <button class="link-button" id="new">${icon('book')}Nächste Schulbuchrunde</button>
     <button class="link-button" id="again">${icon('repeat')}Runde wiederholen</button>
     </div>`;
@@ -135,11 +136,16 @@ function finish() {
 function advance(action) {
   if (action === 'next' && state.step + 1 === roundSize) {
     if (!state.custom) nextSeed(drawing ? 'drawing' : 'book');
+    if (endless()) {
+      if (!drawing) progressLevel(state.firstTry,roundSize);
+      return adaptiveRound();
+    }
     state.complete = true;
     return finish();
   }
   if (action === 'next') {
     state.step++;
+    state.ticket = attemptId();
     state.result = '';
     state.attempt = {};
     state.hints = level === 0;
@@ -198,7 +204,7 @@ $('#game').addEventListener('click', event => {
     case 'compare':
       const sketch = checkSketch(task);
       state.placement = sketch.message;
-      if (sketch.correct) reward('fr:sketch:' + task.text, 'drawing');
+      if (sketch.correct) reward('fr:sketch:' + task.text, 'drawing', state.ticket);
       state.result = 'compare';
       showTask('#next');
       break;
